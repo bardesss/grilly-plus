@@ -1,5 +1,14 @@
 # Changelog (firmware only)
 
+## Unreleased
+
+### Fixes
+- After a restart a timer that ran out just before it (a crash within about 20 seconds) no longer sounds TIME'S UP a second time: the grill saves the cook right after a timer runs out
+- A probe that was unplugged when the grill saved no longer fires a step when it's plugged in after the restart; steps it's already past are marked done quietly, like any plug-in
+- A probe in the stall keeps "In the stall" through a restart, without a second stall notification
+- "Too cold" waits its 30 seconds again after a restart, instead of going off at once
+- The first start after this update ignores a cook saved by 2026-11-23 (the saved format changed)
+
 ## 2026-11-23
 Timers and rest timers, steps like "Wrap at 74 °C", and a cook that carries on after a restart or an empty battery. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 

@@ -35,6 +35,32 @@ void test_restored_watch_does_not_repeat_ready(){
     TEST_ASSERT_EQUAL(READY, fresh.update(target_mode(96), now_ms) & READY);
 }
 
+// Below the minimum for 10 s when the grill saved; after the restart millis() starts again near 0,
+// so the saved "low since" would lie hours in the future and confirm "too cold" at once
+void test_restored_watch_waits_again_for_too_cold(){
+    now_ms = 3600000;
+    TEST_ASSERT_EQUAL(0, feed(range_mode(95), 10));
+    ProbeWatch restored;
+    memcpy(&restored, &watch, sizeof(watch));
+    restored.after_restart();
+    uint32_t t = 5000;
+    for(int i = 0; i < 30; i++, t += 1000){ TEST_ASSERT_EQUAL(0, restored.update(range_mode(95), t)); }
+    TEST_ASSERT_EQUAL(TOO_COLD, restored.update(range_mode(95), t));
+}
+
+// In the stall when the grill saved: the restored watch knows, so main.cpp can show it again
+void test_restored_watch_remembers_the_stall(){
+    ProbeInput in = target_mode(70);
+    in.stalled = true;
+    TEST_ASSERT_EQUAL(STALL, feed(in) & STALL);
+    ProbeWatch restored;
+    memcpy(&restored, &watch, sizeof(watch));
+    restored.after_restart();
+    TEST_ASSERT_TRUE(restored.stalled());
+    TEST_ASSERT_EQUAL(0, restored.update(in, 5000));
+    TEST_ASSERT_FALSE(ProbeWatch().stalled());
+}
+
 void test_almost_then_ready_once(){
     TEST_ASSERT_EQUAL(0, feed(target_mode(80)));
     TEST_ASSERT_EQUAL(ALMOST, feed(target_mode(88)));
@@ -291,6 +317,8 @@ int main(int argc, char** argv){
     UNITY_BEGIN();
     RUN_TEST(test_almost_then_ready_once);
     RUN_TEST(test_restored_watch_does_not_repeat_ready);
+    RUN_TEST(test_restored_watch_waits_again_for_too_cold);
+    RUN_TEST(test_restored_watch_remembers_the_stall);
     RUN_TEST(test_step_priorities);
     RUN_TEST(test_straight_past_almost_only_says_ready);
     RUN_TEST(test_ready_again_only_after_dropping_by_the_hysteresis);

@@ -13,7 +13,7 @@
 namespace resume {
 
 constexpr uint32_t MAGIC     = 0x31535247;      // "GRS1"
-constexpr uint16_t VERSION   = 2;                 // 2: the running timers
+constexpr uint16_t VERSION   = 3;                 // 2: the running timers, 3: step_armed
 constexpr uint32_t MAX_AGE_S = 12 * 3600;       // an older snapshot is another cook
 
 // No default member initializers: the snapshot is copied byte for byte
@@ -26,6 +26,7 @@ struct ProbeState {
     uint8_t step_count;
     int     step_temperatures[steps::MAX_STEPS];
     uint8_t step_done;                           // StepList::done_mask()
+    uint8_t step_armed;                          // StepList::armed()
 };
 
 struct Snapshot {

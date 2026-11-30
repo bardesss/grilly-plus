@@ -42,6 +42,11 @@ public:
     // Call for every reading. Returns the events (a mask of Event) that start now.
     uint8_t update(const ProbeInput& in, uint32_t now_ms);
 
+    // Whether the last reading was in the stall, for putting the stall back after a restart
+    bool stalled() const { return stalled_; }
+    // A saved watch after a restart: millis() started again, so a "too cold" wait starts over
+    void after_restart(){ low_ = false; }
+
 private:
     float    target_      = 0;
     float    minimum_     = 0;

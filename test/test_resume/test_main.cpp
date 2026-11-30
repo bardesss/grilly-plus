@@ -29,6 +29,7 @@ static void fill(Snapshot& s){
         state.step_temperatures[0] = 74;
         state.step_temperatures[1] = 82;
         state.step_done  = 0b01;
+        state.step_armed = 1;
     }
     s.timer_count = 2;
     strcpy(s.timers[0].name, "Flip the ribs");
@@ -63,11 +64,11 @@ void test_round_trip_with_timers(){
 static void reseal(size_t size);
 
 // A grill updated from the first version finds a snapshot without timers: it is ignored
-void test_version_1_is_ignored(){
-    TEST_ASSERT_EQUAL(2, VERSION);
+void test_older_version_is_ignored(){
+    TEST_ASSERT_EQUAL(3, VERSION);
     fill(snapshot);
     size_t size = encode(snapshot, buffer, sizeof(buffer));
-    uint16_t version = 1;
+    uint16_t version = VERSION - 1;
     memcpy(buffer + 4, &version, 2);
     reseal(size);
     TEST_ASSERT_FALSE(decode(buffer, size, decoded));
@@ -168,6 +169,6 @@ int main(int argc, char** argv){
     RUN_TEST(test_flags_apply_only_to_same_target);
     RUN_TEST(test_steps_done_for);
     RUN_TEST(test_round_trip_with_timers);
-    RUN_TEST(test_version_1_is_ignored);
+    RUN_TEST(test_older_version_is_ignored);
     return UNITY_END();
 }
