@@ -375,6 +375,7 @@ ProbeWatch watch(int probe){
 
 void restore_watch(int probe, const ProbeWatch& watch){
     probe_watch[probe] = watch;
+    probe_watch[probe].after_restart();
 }
 
 void check_probes(){

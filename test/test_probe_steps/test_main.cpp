@@ -204,7 +204,7 @@ void test_restore_done_mask(){
 
     // After a restart: the same steps, Wrap was done. The probe reads "not connected" for a moment.
     StepList after = make({{74, "Wrap"}, {82, "Spritz"}});
-    after.restore(0b01);
+    after.restore(0b01, true);
     TEST_ASSERT_EQUAL_UINT8(0, after.update(false, true, 0, 95));
     TEST_ASSERT_EQUAL_UINT8(0b01, after.done_mask());
     TEST_ASSERT_EQUAL_UINT8(0, after.update(true, true, 76, 95));    // Wrap stays done
@@ -213,7 +213,7 @@ void test_restore_done_mask(){
 
     // Spritz passed while the grill was off: news, it fires on the first reading
     StepList crossed = make({{74, "Wrap"}, {82, "Spritz"}});
-    crossed.restore(0b01);
+    crossed.restore(0b01, true);
     TEST_ASSERT_EQUAL_UINT8(2, crossed.update(true, true, 85, 95));
 
     // Once it has been connected, a replug is a new start again
@@ -221,10 +221,26 @@ void test_restore_done_mask(){
     TEST_ASSERT_EQUAL_UINT8(0, after.done_mask());
 }
 
+// Unplugged (or never read in target mode) when the grill saved: like a fresh start, the steps the
+// probe is already past when it's plugged in are marked done without firing
+void test_restore_of_an_unarmed_list_is_silent(){
+    StepList s = make({{74, "Wrap"}, {82, "Spritz"}});
+    TEST_ASSERT_FALSE(s.armed());
+    s.update(true, true, 60, 95);
+    TEST_ASSERT_TRUE(s.armed());
+
+    StepList after = make({{74, "Wrap"}, {82, "Spritz"}});
+    after.restore(0, false);
+    TEST_ASSERT_EQUAL_UINT8(0, after.update(true, true, 80, 95));    // plugged into meat at 80
+    TEST_ASSERT_EQUAL_UINT8(0b01, after.done_mask());
+    TEST_ASSERT_EQUAL_UINT8(2, after.update(true, true, 83, 95));    // Spritz still fires
+}
+
 int main(int argc, char** argv){
     UNITY_BEGIN();
     RUN_TEST(test_fires_once_on_the_way_up);
     RUN_TEST(test_restore_done_mask);
+    RUN_TEST(test_restore_of_an_unarmed_list_is_silent);
     RUN_TEST(test_two_steps_in_one_reading);
     RUN_TEST(test_reconnect_above_a_step_is_silent);
     RUN_TEST(test_late_step_is_silent);

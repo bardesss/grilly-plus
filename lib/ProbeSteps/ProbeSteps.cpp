@@ -77,7 +77,11 @@ uint8_t StepList::done_mask() const {
     return mask;
 }
 
-void StepList::restore(uint8_t done_mask){
+void StepList::restore(uint8_t done_mask, bool armed){
+    if(!armed){
+        rearm();
+        return;
+    }
     for(size_t i = 0; i < count_; i++){ steps_[i].done = (done_mask & (1 << i)) != 0; }
     armed_   = true;
     holding_ = true;

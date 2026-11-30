@@ -472,6 +472,7 @@ void task_alarm(void* pvParameters) {
         if(finished){
             alarm++;
             grill::alarm_timers |= finished;
+            grill::resume_save_requested = true;    // or a crash now would sound it again after the restart
             display.wake();     // the TIME'S UP page should be seen
         }
 
@@ -661,7 +662,7 @@ Probe* resume_probe(int i){
     return probes[i];
 }
 
-constexpr uint32_t SAVE_EVERY_S   = 300;   // while a probe is connected: at most 5 minutes lost after a crash
+constexpr uint32_t SAVE_EVERY_S   = 300;   // while a probe is connected or a timer runs: at most 5 minutes lost after a crash
 constexpr uint32_t SAVE_MIN_GAP_S = 10;    // a change of alarm state is saved, but not more often than this
 constexpr uint32_t CLOCK_WAIT_S   = 120;   // how long a saved cook waits for the clock before it carries on
 constexpr uint32_t TIMER_WAIT_S   = 600;   // saved timers wait longer: their time left depends on the time off
@@ -696,7 +697,8 @@ void restore_resume_flags(){
         if(!resume::flags_apply(state, probe->target_temperature, probe->minimum_temperature)){ continue; }
         probe->restore_beep_flags(state.beep_flags);
         notify::restore_watch(i, state.watch);
-        probe->steps.restore(resume::steps_done_for(state, probe->steps));
+        probe->stalled = state.watch.stalled();    // until the history is back, or the stall would be news again
+        probe->steps.restore(resume::steps_done_for(state, probe->steps), state.step_armed != 0);
     }
     Serial.println("Resume: found a saved cook");
 }
@@ -818,6 +820,7 @@ void capture_resume(){
             state.step_temperatures[s] = s < probe->steps.count() ? probe->steps.at(s).temperature : 0;
         }
         state.step_done  = probe->steps.done_mask();
+        state.step_armed = probe->steps.armed() ? 1 : 0;
     }
     memset(resume_snapshot.timers, 0, sizeof(resume_snapshot.timers));
     resume_snapshot.timer_count = (uint8_t)grill::timer_list.export_running(resume_snapshot.timers, millis());
@@ -854,8 +857,9 @@ uint32_t resume_signature(){
     return resume::crc32(bytes, n);
 }
 
-// Probes task, after each history sample: every SAVE_EVERY_S while a probe is connected or a timer
-// runs, and soon after the alarm state or the timers changed or the history was cleared
+// Probes task, every loop: every SAVE_EVERY_S while a probe is connected or a timer runs, at most
+// SAVE_MIN_GAP_S after the alarm state or the timers changed, and right away when asked (a timer ran
+// out, the history was cleared)
 void save_resume_when_due(){
     uint32_t now = uptime_s();
     uint32_t signature = resume_signature();
@@ -867,8 +871,9 @@ void save_resume_when_due(){
     }
 
     bool periodic = connected && now - last_save_s >= SAVE_EVERY_S;
-    bool changed  = (signature != saved_signature || grill::resume_save_requested) && now - last_save_s >= SAVE_MIN_GAP_S;
-    if(!periodic && !changed){ return; }
+    bool changed  = signature != saved_signature && now - last_save_s >= SAVE_MIN_GAP_S;
+    bool asked    = grill::resume_save_requested;
+    if(!periodic && !changed && !asked){ return; }
 
     grill::resume_save_requested = false;
     saved_signature = signature;
@@ -983,11 +988,12 @@ void task_probes(void* pvParameters) {
         // No samples until a saved cook is back in, or they would land before its history
         if(resume_decided && (long)(millis() - next_history_ms) >= 0){
             record_history();
-            save_resume_when_due();
             next_history_ms += history::FINE_INTERVAL_S * 1000;
             // Fell behind by more than one sample (should not happen): resync instead of catching up
             if((long)(millis() - next_history_ms) >= 0){ next_history_ms = millis() + history::FINE_INTERVAL_S * 1000; }
         }
+
+        if(resume_decided){ save_resume_when_due(); }
 
         delay(500);
     }

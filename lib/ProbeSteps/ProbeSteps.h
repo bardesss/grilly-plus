@@ -50,10 +50,14 @@ public:
     // Bit i = step i is done
     uint8_t done_mask() const;
 
-    // After a restart: these steps were done. Armed, so a step passed while the grill was off fires
-    // on the first reading. Kept while the probe still reads "not connected" right after the start;
-    // once it was connected, a replug re-arms as usual.
-    void restore(uint8_t done_mask);
+    // False until the first connected reading in target mode after a (re)plug or a change
+    bool armed() const { return armed_; }
+
+    // After a restart: these steps were done. When the list was armed, a step passed while the grill
+    // was off fires on the first reading, and the flags are kept while the probe still reads "not
+    // connected" right after the start; once it was connected, a replug re-arms as usual. A list that
+    // wasn't armed (the probe was unplugged) starts like a fresh plug-in.
+    void restore(uint8_t done_mask, bool armed);
 
     // Call for every reading. Returns a mask of the steps that fire now (bit i = step i).
     uint8_t update(bool connected, bool target_mode, float temperature, float target);
