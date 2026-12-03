@@ -1,6 +1,7 @@
 # Changelog (firmware only)
 
-## Unreleased
+## 2026-12-03
+Fixes for a cook that carries on after a restart, and an honest message when the grill runs out of memory while it sends. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 
 ### Fixes
 - After a restart a timer that ran out just before it (a crash within about 20 seconds) no longer sounds TIME'S UP a second time: the grill saves the cook right after a timer runs out
