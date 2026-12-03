@@ -8,6 +8,7 @@
 #include <Update.h>
 #include <Preferences.h>
 #include <mbedtls/sha256.h>
+#include <esp_heap_caps.h>
 
 #include "Config.h"
 #include "Display.h"
@@ -16,6 +17,7 @@
 #include "Grill.h"
 #include "GrillConfig.h"
 #include "Network.h"
+#include "NotifyEvents.h"      // reach_error: the words for a connect that failed
 #include "Power.h"
 #include "SharedLock.h"
 
@@ -90,6 +92,17 @@ void prepare_http(WiFiClientSecure& client, HTTPClient& http, const String& vers
     http.setUserAgent("grilly-plus/" + version);
 }
 
+// GitHub is always https, so a failed connect says what the heap looked like when it tried. A
+// handshake that can't get its memory is reported as a refused connection too, which sent a tester
+// looking at his network (issue #85). The figures are read before the attempt, because mbedTLS gives
+// its buffers back when the handshake fails.
+String reach_message(const char* what, int code, size_t free_heap, size_t largest_block){
+    char why[200];
+    notify::reach_error(why, sizeof(why), what, HTTPClient::errorToString(code).c_str(), true,
+                        free_heap, largest_block);
+    return why;
+}
+
 // ***********************************
 // * Check
 // ***********************************
@@ -104,9 +117,11 @@ String fetch_latest(ghupdate::Release& out){
     http.addHeader("Accept", "application/vnd.github+json");
 
     String error;
+    size_t free_before  = heap_caps_get_free_size(MALLOC_CAP_8BIT);
+    size_t block_before = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
     int code = http.GET();
     if(code < 0){
-        error = "Couldn't reach GitHub (" + HTTPClient::errorToString(code) + ")";
+        error = reach_message("GitHub", code, free_before, block_before);
     } else if(code != 200){
         error = "GitHub answered " + String(code);
     } else {
@@ -255,9 +270,11 @@ String download(){
     if(!http.begin(client, job.url)){ return "Download failed (bad address)"; }
 
     String error;
+    size_t free_before  = heap_caps_get_free_size(MALLOC_CAP_8BIT);
+    size_t block_before = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
     int code = http.GET();
     if(code < 0){
-        error = "Couldn't reach the download (" + HTTPClient::errorToString(code) + ")";
+        error = reach_message("the download", code, free_before, block_before);
     } else if(code != 200){
         error = "Download failed (HTTP " + String(code) + ")";
     } else if(http.getSize() != (int)job.size){

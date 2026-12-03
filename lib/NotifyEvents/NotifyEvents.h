@@ -99,6 +99,18 @@ const int STEP_PUSHOVER_PRIORITY = 0;
 const int TIMER_NTFY_PRIORITY     = 4;
 const int TIMER_PUSHOVER_PRIORITY = 1;
 
+// A TLS handshake wants its buffers in one piece, and more heap besides. Rough figures, enough to
+// tell "out of memory" apart from a server that really refused the connection.
+const size_t TLS_HEAP_NEEDED  = 48 * 1024;
+const size_t TLS_BLOCK_NEEDED = 20 * 1024;
+
+// Why a service couldn't be reached: reason is what the HTTP client said ("connection refused"),
+// secure whether the URL was https, and the heap figures what was free when it tried. Over https
+// they go in the message, and under TLS_HEAP_NEEDED or TLS_BLOCK_NEEDED it says the memory ran out.
+// The HTTP client calls that a refused connection too, which sends people looking at their network.
+void reach_error(char* out, size_t size, const char* service, const char* reason, bool secure,
+                 size_t free_heap, size_t largest_block);
+
 // Why Telegram refused a message, from its HTTP status and answer ({"ok":false,"description":"..."})
 void telegram_error(char* out, size_t size, int status, const char* body);
 

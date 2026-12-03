@@ -8,6 +8,7 @@
 - A probe in the stall keeps "In the stall" through a restart, without a second stall notification
 - "Too cold" waits its 30 seconds again after a restart, instead of going off at once
 - The first start after this update ignores a cook saved by 2026-11-23 (the saved format changed)
+- A test notification or an update check that fails because the grill is low on memory says so, instead of "connection refused". The message carries what was free and the biggest free block, so a report shows how much headroom is missing (#85)
 
 ## 2026-11-23
 Timers and rest timers, steps like "Wrap at 74 °C", and a cook that carries on after a restart or an empty battery. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.

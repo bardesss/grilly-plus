@@ -152,6 +152,23 @@ void step_message(char* out, size_t size, const char* grill_name, const char* pr
     trim_utf8(out);
 }
 
+void reach_error(char* out, size_t size, const char* service, const char* reason, bool secure,
+                 size_t free_heap, size_t largest_block){
+    if(!secure){
+        snprintf(out, size, "Couldn't reach %s (%s)", service, reason);
+        return;
+    }
+    unsigned free_kb  = (unsigned)(free_heap / 1024);
+    unsigned block_kb = (unsigned)(largest_block / 1024);
+    if(free_heap < TLS_HEAP_NEEDED || largest_block < TLS_BLOCK_NEEDED){
+        snprintf(out, size, "Couldn't reach %s: not enough memory for a secure connection "
+                            "(%u KB free, biggest block %u KB)", service, free_kb, block_kb);
+        return;
+    }
+    snprintf(out, size, "Couldn't reach %s (%s, %u KB free, biggest block %u KB)",
+             service, reason, free_kb, block_kb);
+}
+
 void telegram_error(char* out, size_t size, int status, const char* body){
     JsonDocument doc;
     const char* description = nullptr;
