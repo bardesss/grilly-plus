@@ -313,6 +313,32 @@ void test_step_priorities(){
     TEST_ASSERT_EQUAL(0, STEP_PUSHOVER_PRIORITY);
 }
 
+void test_reach_error(){
+    char out[200];
+    // A server on the home network over plain http: only the reason, heap has nothing to do with it
+    reach_error(out, sizeof(out), "ntfy", "connection refused", false, 8 * 1024, 4 * 1024);
+    TEST_ASSERT_EQUAL_STRING("Couldn't reach ntfy (connection refused)", out);
+
+    // https with room to spare: the reason, and what was free when it tried
+    reach_error(out, sizeof(out), "ntfy", "connection refused", true, 120 * 1024, 60 * 1024);
+    TEST_ASSERT_EQUAL_STRING("Couldn't reach ntfy (connection refused, 120 KB free, biggest block 60 KB)", out);
+
+    // https without one block big enough for the handshake buffers
+    reach_error(out, sizeof(out), "ntfy", "connection refused", true, 60 * 1024, 14 * 1024);
+    TEST_ASSERT_EQUAL_STRING("Couldn't reach ntfy: not enough memory for a secure connection "
+                             "(60 KB free, biggest block 14 KB)", out);
+
+    // https with a big enough block but too little in total
+    reach_error(out, sizeof(out), "GitHub", "connection refused", true, 40 * 1024, 30 * 1024);
+    TEST_ASSERT_EQUAL_STRING("Couldn't reach GitHub: not enough memory for a secure connection "
+                             "(40 KB free, biggest block 30 KB)", out);
+
+    // The webhook keeps its article
+    reach_error(out, sizeof(out), "the webhook", "read Timeout", true, 30 * 1024, 12 * 1024);
+    TEST_ASSERT_EQUAL_STRING("Couldn't reach the webhook: not enough memory for a secure connection "
+                             "(30 KB free, biggest block 12 KB)", out);
+}
+
 int main(int argc, char** argv){
     UNITY_BEGIN();
     RUN_TEST(test_almost_then_ready_once);
@@ -338,6 +364,7 @@ int main(int argc, char** argv){
     RUN_TEST(test_messages);
     RUN_TEST(test_message_is_cut_not_overflowed);
     RUN_TEST(test_telegram_errors);
+    RUN_TEST(test_reach_error);
     RUN_TEST(test_ntfy_split);
     RUN_TEST(test_ntfy_split_refuses_what_ntfy_would_refuse);
     RUN_TEST(test_ntfy_server_of);

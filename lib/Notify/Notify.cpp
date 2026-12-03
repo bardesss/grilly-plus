@@ -3,6 +3,7 @@
 #include <HTTPClient.h>
 #include <WiFiClient.h>
 #include <WiFiClientSecure.h>
+#include <esp_heap_caps.h>
 #include <freertos/queue.h>
 
 #include "Config.h"
@@ -168,14 +169,27 @@ void make_message(const Item& item, Message& message){
     }
 }
 
+// What the heap looked like when a POST was tried, for telling a refused connection apart from TLS
+// running out of memory
+struct Reach {
+    bool   secure        = false;
+    size_t free_heap     = 0;
+    size_t largest_block = 0;
+};
+
 // POSTs a JSON body over http or https (checked against the root certificates). Returns the HTTP
-// status, or a negative HTTPClient error; *answer gets the body of a refusal.
-int post_json(const String& url, const String& bearer, const String& payload, String* answer){
+// status, or a negative HTTPClient error; *answer gets the body of a refusal, *reach the heap.
+int post_json(const String& url, const String& bearer, const String& payload, String* answer, Reach* reach){
     WiFiClientSecure secure;    // both declared before http, so http is destroyed first
     WiFiClient plain;
     HTTPClient http;
     http.setTimeout(15000);
     http.useHTTP10(true);       // no chunked encoding
+
+    // Before the handshake: what it had to work with, not what is left after mbedTLS gave it back
+    reach->secure        = url.startsWith("https://");
+    reach->free_heap     = heap_caps_get_free_size(MALLOC_CAP_8BIT);
+    reach->largest_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
 
     bool begun;
     if(url.startsWith("https://")){
@@ -209,6 +223,14 @@ int post_json(const String& url, const String& bearer, const String& payload, St
     return status;
 }
 
+// Why a service couldn't be reached, in the words of NotifyEvents (which the tests cover)
+String reach_message(const char* service, int status, const Reach& reach){
+    char why[200];
+    reach_error(why, sizeof(why), service, HTTPClient::errorToString(status).c_str(),
+                reach.secure, reach.free_heap, reach.largest_block);
+    return why;
+}
+
 // "" when the service took the message, otherwise why not. *permanent: trying again won't help.
 String send_telegram(const Targets& t, const char* text, bool* permanent){
     JsonDocument body;
@@ -217,8 +239,9 @@ String send_telegram(const Targets& t, const char* text, bool* permanent){
     String payload, answer;
     serializeJson(body, payload);
 
-    int status = post_json("https://api.telegram.org/bot" + t.telegram_token + "/sendMessage", "", payload, &answer);
-    if(status < 0){ return "Couldn't reach Telegram (" + HTTPClient::errorToString(status) + ")"; }
+    Reach reach;
+    int status = post_json("https://api.telegram.org/bot" + t.telegram_token + "/sendMessage", "", payload, &answer, &reach);
+    if(status < 0){ return reach_message("Telegram", status, reach); }
     if(status == 200){ return ""; }
     char why[200];
     telegram_error(why, sizeof(why), status, answer.c_str());
@@ -242,8 +265,9 @@ String send_ntfy(const Targets& t, const Item& item, const Message& m, bool* per
     String payload, answer;
     serializeJson(body, payload);
 
-    int status = post_json(server, t.ntfy_token, payload, &answer);
-    if(status < 0){ return "Couldn't reach ntfy (" + HTTPClient::errorToString(status) + ")"; }
+    Reach reach;
+    int status = post_json(server, t.ntfy_token, payload, &answer, &reach);
+    if(status < 0){ return reach_message("ntfy", status, reach); }
     if(status == 200){ return ""; }
     char why[200];
     ntfy_error(why, sizeof(why), status, answer.c_str());
@@ -262,8 +286,9 @@ String send_pushover(const Targets& t, const Item& item, const Message& m, bool*
     String payload, answer;
     serializeJson(body, payload);
 
-    int status = post_json("https://api.pushover.net/1/messages.json", "", payload, &answer);
-    if(status < 0){ return "Couldn't reach Pushover (" + HTTPClient::errorToString(status) + ")"; }
+    Reach reach;
+    int status = post_json("https://api.pushover.net/1/messages.json", "", payload, &answer, &reach);
+    if(status < 0){ return reach_message("Pushover", status, reach); }
     if(status == 200){ return ""; }
     char why[200];
     pushover_error(why, sizeof(why), status, answer.c_str());
@@ -285,8 +310,9 @@ String send_webhook(const Targets& t, const Item& item, const Message& m, bool* 
     String payload, answer;
     serializeJson(body, payload);
 
-    int status = post_json(t.webhook_url, "", payload, &answer);
-    if(status < 0){ return "Couldn't reach the webhook (" + HTTPClient::errorToString(status) + ")"; }
+    Reach reach;
+    int status = post_json(t.webhook_url, "", payload, &answer, &reach);
+    if(status < 0){ return reach_message("the webhook", status, reach); }
     if(status >= 200 && status < 300){ return ""; }
     // Only the status: the answer comes from any server and isn't shown
     *permanent = status >= 400 && status < 500 && status != 429;
