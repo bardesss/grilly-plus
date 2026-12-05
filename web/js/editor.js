@@ -15,6 +15,8 @@ const Editor = (() => {
   let foodGroup, foodInputs;
   const refInputs = {};
   let saver;
+  let shownMode = "target";
+  let undoOff = null;   // set when the alarm was just switched off: what Undo puts back
   let probeId = null;
   let returnFocus = null;
   let closeTimer = null;
@@ -48,6 +50,7 @@ const Editor = (() => {
   }
 
   function showMode(current) {
+    shownMode = current;
     targetGroup.hidden = current === "off";
     presetGroup.hidden = current === "off";
     savePresetButton.hidden = current === "off";
@@ -60,15 +63,33 @@ const Editor = (() => {
 
   function onModeChange() {
     const current = mode();
+    const before = shownMode;
     showMode(current);
+    undoOff = null;
     if (current === "off") {
+      if (before !== "off") {
+        undoOff = { mode: before, target: targetStepper.get(), minimum: before === "range" ? minStepper.get() : 0 };
+      }
       save({ target_temperature: 0, minimum_temperature: 0 });
     } else if (current === "target") {
       save({ target_temperature: targetStepper.get(), minimum_temperature: 0 });
     } else {
-      if (minStepper.get() >= targetStepper.get()) minStepper.set(targetStepper.get() - 5);
+      if (minStepper.get() >= targetStepper.get()) minStepper.set(Format.rangeStart(targetStepper.get(), unit()));
       save({ target_temperature: targetStepper.get(), minimum_temperature: minStepper.get() });
     }
+  }
+
+  // The save went through: offer Undo for the switch to Off instead of the plain "Saved"
+  function offerUndo() {
+    const undo = undoOff;
+    undoOff = null;
+    App.message("Alarm off.", "info", { label: "Undo", run: () => {
+      modeInputs.forEach((input) => { input.checked = input.value === undo.mode; });
+      showMode(undo.mode);
+      targetStepper.set(undo.target);
+      if (undo.mode === "range") minStepper.set(undo.minimum);
+      save({ target_temperature: undo.target, minimum_temperature: undo.minimum }, { immediate: true });
+    } });
   }
 
   function onTargetChange(value) {
@@ -239,7 +260,7 @@ const Editor = (() => {
       targetStepper.set(probe.target_temperature > 0 ? probe.target_temperature : (current === "range" ? d.rangeMax : d.target));
     }
     if (!editing(minStepper.input.parentElement.parentElement)) {
-      minStepper.set(probe.minimum_temperature > 0 ? probe.minimum_temperature : Math.min(d.rangeMin, targetStepper.get() - 1));
+      minStepper.set(probe.minimum_temperature > 0 ? probe.minimum_temperature : Format.rangeStart(targetStepper.get(), unit()));
     }
     if (!editing(restStepper.input.parentElement.parentElement)) restStepper.set(probe.rest_minutes || 0);
     // Only /api/probes has the full steps; /api/grill has just the next one
@@ -583,7 +604,8 @@ const Editor = (() => {
     saver = createSaver({
       send: (fields) => Api.post("/api/probes", [fields]),
       onStatus: (state, detail) => {
-        Controls.showNote(note, state, detail);
+        Controls.showNote(note, state, detail, !(state === "saved" && undoOff));
+        if (state === "saved" && undoOff && !saver.hasPending()) offerUndo();
         // While newer changes wait or are on their way, this answer is outdated: the next one refills
         if (state === "saved" && Array.isArray(detail) && probeId !== null && !saver.hasPending()) {
           fill(detail.find((p) => p.probe_id === probeId));

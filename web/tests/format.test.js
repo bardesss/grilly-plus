@@ -245,3 +245,9 @@ test("alarmMessages lists probes and finished timers, muteText sums them up", ()
   status.probes[0].alarm = false;
   assert.equal(Format.muteText(status), "Alarm. Tap to mute");
 });
+
+test("a new range starts 10 degrees (18 in Fahrenheit) under the target, never below 1", () => {
+  assert.equal(Format.rangeStart(95, "celcius"), 85);
+  assert.equal(Format.rangeStart(160, "fahrenheit"), 142);
+  assert.equal(Format.rangeStart(8, "celcius"), 1);
+});
