@@ -518,8 +518,8 @@ details.advanced summary { display: flex; align-items: center; min-height: 44px;
 .timer-chip .icon { width: 16px; height: 16px; color: var(--muted); }
 .timer-name { max-width: 14ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .timer-left { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent-text); }
-.timer-chip.done { background: var(--bad); color: #fff; }
-.timer-chip.done .icon, .timer-chip.done .timer-left { color: #fff; }
+.timer-chip.done { background: var(--bad); color: var(--on-bad); }
+.timer-chip.done .icon, .timer-chip.done .timer-left { color: var(--on-bad); }
 .timer-chip.stopping { opacity: .5; }
 .timer-stop { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -2px -2px -2px 0; padding: 0; border: 0; border-radius: 22px; background: none; color: inherit; cursor: pointer; }
 .timer-note { font-size: 13px; font-weight: 600; }
