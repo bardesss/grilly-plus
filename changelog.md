@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- Easier to read in sunlight: a disabled main button (Apply, Update) turns grey instead of faded orange, a switch that is off has a dark outline, and input fields have a clearer edge
 - Settings: Lid open pause, Early warning, Cucaracha tune, Screen off after, Backlight off after and Opengrill now say in a line what they do. Volume and Brightness show "of 5", and the beep rows are dimmed while Beeps is off
 - The bottom tab bar on phones is solid instead of see-through, so Settings switches and labels no longer show through it
 - Grill cards: the status and ready time are bigger (15 px), the next-step line is 14 px in the normal text colour instead of grey, and the tab labels are 12 px
