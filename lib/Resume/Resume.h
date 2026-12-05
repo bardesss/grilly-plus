@@ -37,8 +37,18 @@ struct Snapshot {
     timers::TimerState timers[timers::MAX_TIMERS];   // the running ones, TimerList::export_running()
 };
 
+constexpr size_t HEADER_SIZE = 8;      // magic (4), version (2), probe_size (2)
+constexpr size_t CRC_SIZE    = 4;
+
 // The size encode() writes: header, the snapshot and a CRC-32
 size_t encoded_size();
+
+// The file in pieces, so lib/ResumeStore needs no encoded copy in memory: the header, then the
+// snapshot as it is, then checksum(). encode() writes the same bytes.
+void write_header(uint8_t* out);                                   // HEADER_SIZE bytes
+uint32_t checksum(const uint8_t* header, const Snapshot& snapshot);
+// True when the header is ours (magic, version, layout) and crc matches header and snapshot
+bool check(const uint8_t* header, const Snapshot& snapshot, uint32_t crc);
 
 // Writes the snapshot into out. Returns the size written, 0 when it doesn't fit.
 size_t encode(const Snapshot& snapshot, uint8_t* out, size_t size);
