@@ -200,3 +200,10 @@ test("memoryText shows free memory, the largest block and the lowest point in KB
   assert.equal(Format.memoryText(63488, 45056, undefined), "62 KB free, largest block 44 KB");
   assert.equal(Format.memoryText(undefined, undefined, undefined), "");
 });
+
+test("offlineText says how old the last reading is, as a clock time", () => {
+  const at = new Date(2026, 11, 5, 14, 2, 30).getTime();
+  assert.equal(Format.offlineText(at), "Can't reach the grill. Last reading 14:02");
+  assert.equal(Format.offlineText(new Date(2026, 11, 5, 9, 5).getTime()), "Can't reach the grill. Last reading 09:05");
+  assert.equal(Format.offlineText(null), "Can't reach the grill");
+});

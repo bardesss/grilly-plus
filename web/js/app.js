@@ -6,6 +6,8 @@ const App = (() => {
   let current = null;
   let status = null;
   let failures = 0;
+  let lastReadingAt = null;            // when /api/grill last answered, for the offline bar
+  const OFFLINE_AFTER_FAILURES = 2;    // one lost poll is normal on weak WiFi, two is not
   let pollTimer = null;
   let polling = false;
   let inBackground = () => false;   // whether to keep polling while the page is hidden
@@ -83,6 +85,7 @@ const App = (() => {
     try {
       status = await Api.get("/api/grill", 3000);
       failures = 0;
+      lastReadingAt = Date.now();
       document.body.classList.remove("offline");
       document.getElementById("offline-banner").hidden = true;
       renderHeader(status);
@@ -91,9 +94,12 @@ const App = (() => {
       listeners.forEach((listener) => listener(status));
     } catch (error) {
       failures += 1;
-      if (failures >= 3) {
+      if (failures >= OFFLINE_AFTER_FAILURES) {
         document.body.classList.add("offline");
-        document.getElementById("offline-banner").hidden = false;
+        const banner = document.getElementById("offline-banner");
+        const text = Format.offlineText(lastReadingAt);
+        if (banner.textContent !== text) banner.textContent = text;   // no repeat announcement per poll
+        banner.hidden = false;
       }
     } finally {
       polling = false;
