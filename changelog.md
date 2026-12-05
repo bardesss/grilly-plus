@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- When the grill can't be reached, a failed save in the probe editor now puts the control back to the last value it loaded, instead of keeping what you typed as if it were saved
 - The Preset list in the probe editor now says "Pick a preset to set the target" instead of mentioning a food
 - A refused save now says what happened in plain words ("Wrong admin password", "The grill is busy, try again", "Could not save") instead of showing the grill's technical message or a status number
 - Card details say what they mean: "plugged in 3h 41m" instead of a bare duration, "23.4° to go" without the plus sign, "low 106° · high 118°" under the graph of a probe without an alarm, and the ready time follows your phone's clock style (6:05 PM or 18:05)

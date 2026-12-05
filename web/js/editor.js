@@ -18,6 +18,7 @@ const Editor = (() => {
   let shownMode = "target";
   let undoOff = null;   // set when the alarm was just switched off: what Undo puts back
   let probeId = null;
+  let lastLoaded = null;   // the last full probe the grill gave us
   let returnFocus = null;
   let closeTimer = null;
   let swipeStart = null;
@@ -284,6 +285,7 @@ const Editor = (() => {
       customBox.hidden = true;
       return;
     }
+    lastLoaded = probe;   // a full probe from the grill: where an unreachable save falls back to
     if (!editing(typeSelect)) typeSelect.value = TYPES[probe.probe_type] ? probe.probe_type : "custom";
     typeName.textContent = TYPES[typeSelect.value];
     customBox.hidden = typeSelect.value !== "custom";
@@ -421,14 +423,14 @@ const Editor = (() => {
     }
   }
 
-  async function refill(id) {
-    try {
-      const probes = await Api.get("/api/probes", 5000);
-      const probe = probes.find((p) => p.probe_id === id);
-      if (probe && probeId === id && !saver.hasPending()) fill(probe, true);
-    } catch (error) {
-      // Offline: the note already says the change wasn't saved
-    }
+  // Offline, the controls go back to the last probe loaded; the note already says it wasn't saved
+  function refill(id) {
+    return restoreProbe({
+      load: async () => (await Api.get("/api/probes", 5000)).find((p) => p.probe_id === id),
+      last: lastLoaded && lastLoaded.probe_id === id ? lastLoaded : null,
+      apply: (probe) => fill(probe, true),
+      stillWanted: () => probeId === id && !saver.hasPending(),
+    });
   }
 
   async function open(id, trigger) {
