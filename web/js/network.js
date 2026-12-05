@@ -15,7 +15,8 @@
 
   function passwordField(key, label) {
     return field(key, label, "password") +
-      '<label class="check"><input type="checkbox" data-clear="' + key + '"><span>Remove saved password</span></label>';
+      '<label class="check"><input type="checkbox" data-clear="' + key + '"><span>Remove saved password</span></label>' +
+      '<p class="hint">Takes effect when you tap Apply.</p>';
   }
 
   function markDirty() {

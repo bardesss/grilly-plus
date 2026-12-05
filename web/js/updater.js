@@ -176,7 +176,6 @@
     ghNotes.hidden = !available;
     if (available) ghNotes.href = RELEASES + "tag/" + encodeURIComponent(latest.latest);
     ghInstall.hidden = !available;
-    if (available) ghInstall.textContent = "Install " + latest.latest;
     ghInstall.disabled = busy;
     ghCheck.disabled = busy || (latest && latest.state === "checking");
     const failed = latest && latest.last_install_error;
@@ -290,7 +289,7 @@
       '<h3 class="subheading">Install from a file</h3>' +
       '<label class="field"><span>Firmware file</span><input type="file" accept=".bin" data-file></label>' +
       '<p class="hint">Use the grilly-plus-…-ota.bin file from the releases page.</p>' +
-      '<button type="button" class="button primary" data-update disabled>Update</button>' +
+      '<button type="button" class="button primary" data-update disabled>Install</button>' +
       '<div class="progress upload" hidden><i></i></div>' +
       '<p class="notice" role="status" data-file-notice></p>' +
       '<h3 class="subheading">Admin password</h3>' +
