@@ -169,6 +169,7 @@ body.offline .probe-temp::after { content: "old"; font-size: 16px; font-weight: 
 }
 .button.primary { background: var(--accent); color: var(--on-accent); }
 .button:disabled { opacity: .5; cursor: default; }
+.button.primary:disabled { background: var(--surface-2); color: var(--muted); opacity: 1; }
 
 @media (min-width: 768px) {
   .topbar { padding: 12px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
@@ -334,7 +335,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .field > span, .field-label, legend { display: block; margin-bottom: 6px; padding: 0; font-size: 13px; color: var(--muted); }
 .field input, .field select {
   width: 100%; min-height: 44px; padding: 8px 12px;
-  border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+  border: 1px solid var(--muted); border-radius: 12px; background: var(--bg);
 }
 .segmented { margin-top: 14px; }
 .segmented .options { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
@@ -415,14 +416,14 @@ details.probe-type[open] summary .icon { transform: rotate(90deg); }
 .setting-row .step-suffix { font-size: 13px; min-width: 3.5em; }
 .switch {
   position: relative; flex: 0 0 auto; width: 64px; height: 44px; margin: 0;
-  border-radius: 22px; background: var(--surface-2); cursor: pointer; transition: background .2s;
+  border-radius: 22px; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--muted); cursor: pointer; transition: background .2s;
   appearance: none; -webkit-appearance: none;
 }
 .switch::after {
   content: ""; position: absolute; top: 4px; left: 4px; width: 36px; height: 36px; border-radius: 50%;
   background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s;
 }
-.switch:checked { background: var(--accent); }
+.switch:checked { background: var(--accent); box-shadow: none; }
 .switch:checked::after { transform: translateX(20px); }
 .link-button { min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--accent-text); font-size: 14px; cursor: pointer; }
 .link-button.danger { color: var(--bad); margin-top: 12px; }
