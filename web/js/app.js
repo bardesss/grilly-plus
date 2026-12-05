@@ -16,6 +16,11 @@ const App = (() => {
   function getStatus() { return status; }
   function pollInBackground(predicate) { inBackground = predicate; }
 
+  // One short message just above the tab bar, where the user is looking: Saved, a refused save, or
+  // something with an action such as Undo. message(text, kind = "info", action = { label, run })
+  let showMessage = () => {};
+  function message(text, kind, action) { showMessage(text, kind, action); }
+
   function route() {
     const requested = (location.hash || "#grill").slice(1);
     const name = document.getElementById("view-" + requested) ? requested : "grill";
@@ -135,6 +140,8 @@ const App = (() => {
   }
 
   function start() {
+    showMessage = Controls.messageLine(document.getElementById("app-message"));
+    Controls.onNote(message);
     Object.entries(views).forEach(([name, view]) => {
       if (view.mount) view.mount(document.getElementById("view-" + name));
     });
@@ -155,5 +162,5 @@ const App = (() => {
     schedule(0);
   }
 
-  return { register, onStatus, getStatus, pollInBackground, start };
+  return { register, onStatus, getStatus, pollInBackground, message, start };
 })();

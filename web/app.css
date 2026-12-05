@@ -125,6 +125,17 @@ a { color: var(--accent-text); }
   background: var(--accent); box-shadow: 0 0 0 2px var(--surface);
 }
 
+/* Shared message line just above the tab bar (bottom corner on wide screens), over open sheets too */
+.app-message {
+  position: fixed; z-index: 40; left: 24px; right: 24px; bottom: calc(92px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 6px 4px 16px; border-radius: 14px;
+  background: var(--text); color: var(--bg); font-size: 15px; box-shadow: var(--glass-shadow);
+}
+.app-message:empty { display: none; }
+.app-message.error { background: var(--bad); color: var(--on-bad); }
+.app-message span { flex: 1; }
+.app-message button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+
 main { max-width: 1100px; margin: 0 auto; padding: 4px 16px calc(112px + env(safe-area-inset-bottom)); }
 
 .banner {
@@ -179,6 +190,7 @@ body.offline .live { opacity: .4; }
   .tabs a[aria-current="page"] { background: var(--accent-soft); }
   .tabs a[aria-current="page"] .tab-icon { background: none; }
   main { padding: 0 24px 40px; }
+  .app-message { left: auto; right: 24px; bottom: 24px; max-width: 420px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

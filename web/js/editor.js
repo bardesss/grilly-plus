@@ -216,9 +216,12 @@ const Editor = (() => {
     else save({ probe_type: type }, { immediate: true });
   }
 
-  // Fills the controls from a probe, but leaves the ones the user is working in alone
-  function fill(probe) {
+  // Fills the controls from a probe, but leaves the ones the user is working in alone, unless force:
+  // after a refused save the screen must show what the grill has
+  function fill(probe, force = false) {
     if (!probe) return;
+    const editing = (el) => !force && Controls.isEditing(el);
+    const typing = (el) => !force && document.activeElement === el;
     const d = defaults();
     targetStepper.setLimits(1, d.max);
     minStepper.setLimits(1, d.max - 1);
@@ -226,31 +229,31 @@ const Editor = (() => {
     fillPresets(unit());
     minStepper.setSuffix(Format.unitSymbol(unit()));
 
-    if (document.activeElement !== nameInput) nameInput.value = probe.name;
-    if (!Controls.isEditing(foodGroup)) setFood(probe.type_icon || "");
+    if (!typing(nameInput)) nameInput.value = probe.name;
+    if (!editing(foodGroup)) setFood(probe.type_icon || "");
     const current = Format.alarmMode(probe);
-    if (!Controls.isEditing(form.querySelector(".segmented"))) {
+    if (!editing(form.querySelector(".segmented"))) {
       modeInputs.forEach((input) => { input.checked = input.value === current; });
     }
-    if (!Controls.isEditing(targetStepper.input.parentElement.parentElement)) {
+    if (!editing(targetStepper.input.parentElement.parentElement)) {
       targetStepper.set(probe.target_temperature > 0 ? probe.target_temperature : (current === "range" ? d.rangeMax : d.target));
     }
-    if (!Controls.isEditing(minStepper.input.parentElement.parentElement)) {
+    if (!editing(minStepper.input.parentElement.parentElement)) {
       minStepper.set(probe.minimum_temperature > 0 ? probe.minimum_temperature : Math.min(d.rangeMin, targetStepper.get() - 1));
     }
-    if (!Controls.isEditing(restStepper.input.parentElement.parentElement)) restStepper.set(probe.rest_minutes || 0);
+    if (!editing(restStepper.input.parentElement.parentElement)) restStepper.set(probe.rest_minutes || 0);
     // Only /api/probes has the full steps; /api/grill has just the next one
     if (Array.isArray(probe.steps)) stepRows.set(probe.steps, targetStepper.get());
     else stepRows.setTarget(targetStepper.get());
     showMode(mode());   // follows the radios, which keep the user's choice while they're editing it
 
-    if (!Controls.isEditing(typeSelect)) typeSelect.value = TYPES[probe.probe_type] ? probe.probe_type : "custom";
+    if (!editing(typeSelect)) typeSelect.value = TYPES[probe.probe_type] ? probe.probe_type : "custom";
     typeName.textContent = TYPES[typeSelect.value];
     customBox.hidden = typeSelect.value !== "custom";
     Object.keys(refInputs).forEach((key) => {
-      if (document.activeElement !== refInputs[key]) refInputs[key].value = probe[key];
+      if (!typing(refInputs[key])) refInputs[key].value = probe[key];
     });
-    if (!Controls.isEditing(offsetStepper.input.parentElement.parentElement)) {
+    if (!editing(offsetStepper.input.parentElement.parentElement)) {
       offsetStepper.set(probe.offset_celcius || 0);
     }
     form.disabled = false;
@@ -385,7 +388,7 @@ const Editor = (() => {
     try {
       const probes = await Api.get("/api/probes", 5000);
       const probe = probes.find((p) => p.probe_id === id);
-      if (probe && probeId === id && !saver.hasPending()) fill(probe);
+      if (probe && probeId === id && !saver.hasPending()) fill(probe, true);
     } catch (error) {
       // Offline: the note already says the change wasn't saved
     }
@@ -412,7 +415,7 @@ const Editor = (() => {
       const probes = await Api.get("/api/probes", 5000);
       if (probeId === id) fill(probes.find((p) => p.probe_id === id));
     } catch (error) {
-      Controls.showNote(note, "error", error);
+      Controls.showNote(note, "error", error, false);   // a load error, not a refused save
     }
   }
 
