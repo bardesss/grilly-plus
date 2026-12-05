@@ -199,7 +199,7 @@ body.offline .probe-temp::after { content: "old"; font-size: 16px; font-weight: 
 .probe-card:active { transform: scale(.99); }
 .card-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
 .probe-name { font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.probe-name .food-icon { width: 16px; height: 16px; vertical-align: -3px; stroke-width: 1.75; }
+.probe-name .food-icon, .preset-text .food-icon { width: 16px; height: 16px; vertical-align: -3px; stroke-width: 1.75; }
 .probe-temp { font-size: 40px; font-weight: 700; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .probe-temp .unit { font-size: 16px; font-weight: 500; color: var(--muted); margin-left: 3px; }
 .card-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 15px; color: var(--muted); }

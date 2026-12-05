@@ -42,12 +42,14 @@
     return el;
   }
 
-  function row(text, ...controls) {
+  function row(text, type, ...controls) {
     const li = document.createElement("li");
     li.className = "preset-row";
     const span = document.createElement("span");
     span.className = "preset-text";
-    span.textContent = text;
+    const icon = Food.icon(type);
+    if (icon) span.append(icon, " ");
+    span.append(text);
     li.append(span, ...controls);
     return li;
   }
@@ -57,7 +59,7 @@
     ownList.replaceChildren(...own.map((preset, index) => {
       const remove = button(deleteArmed === index ? "Tap again" : "Delete", "link-button danger", () => onDelete(index));
       const rest = Presets.rest(preset);
-      return row(Presets.optionText(preset, unit(), symbol()) + (rest ? ", rest " + rest + " min" : "") + stepText(preset) + (preset.group ? " (" + preset.group + ")" : ""),
+      return row(Presets.optionText(preset, unit(), symbol(), false) + (rest ? ", rest " + rest + " min" : "") + stepText(preset) + (preset.group ? " (" + preset.group + ")" : ""), preset.type,
                  button("Edit", "link-button", () => openForm(index)), remove);
     }));
     if (!own.length) {
@@ -80,7 +82,7 @@
       show.setAttribute("aria-label", "Show " + preset.label);
       show.checked = !hidden.includes(preset.id);
       show.addEventListener("change", () => onShowChange(preset.id, show.checked));
-      return row(Presets.optionText(preset, unit(), symbol()) + stepText(preset), button("Copy", "link-button", () => copy(preset)), show);
+      return row(Presets.optionText(preset, unit(), symbol(), false) + stepText(preset), preset.type, button("Copy", "link-button", () => copy(preset)), show);
     }));
   }
 

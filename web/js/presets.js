@@ -73,10 +73,11 @@ const Presets = (() => {
   }
 
   // "Brisket · 95°C" or "Pit · 107–121°C", with the type's emoji in front
-  function optionText(preset, unit, symbol) {
+  // (withEmoji false leaves it off, for rows that show the line icon instead)
+  function optionText(preset, unit, symbol, withEmoji = true) {
     const min = minimum(preset, unit);
     const temps = (min ? min + "–" : "") + target(preset, unit) + symbol;
-    const emoji = typeof Food !== "undefined" ? Food.emoji(preset.type) : "";
+    const emoji = withEmoji && typeof Food !== "undefined" ? Food.emoji(preset.type) : "";
     return (emoji ? emoji + " " : "") + label(preset) + " · " + temps;
   }
 
