@@ -1,6 +1,7 @@
 # Changelog (firmware only)
 
-## Unreleased
+## 2026-12-05.1
+An app that is easier to use next to the grill: clearer messages, a probe editor that starts with what you need, bigger text and touch targets, and better contrast in sunlight. Firmware unchanged apart from the app it serves. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 
 ### App
 - When the grill can't be reached, a failed save in the probe editor now puts the control back to the last value it loaded, instead of keeping what you typed as if it were saved
