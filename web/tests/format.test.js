@@ -251,3 +251,9 @@ test("a new range starts 10 degrees (18 in Fahrenheit) under the target, never b
   assert.equal(Format.rangeStart(160, "fahrenheit"), 142);
   assert.equal(Format.rangeStart(8, "celcius"), 1);
 });
+
+test("settingsUpdateLine names the version, and is empty without an update", () => {
+  assert.equal(Format.settingsUpdateLine("26.10.03"), "Update 26.10.03 is available");
+  assert.equal(Format.settingsUpdateLine(""), "");
+  assert.equal(Format.settingsUpdateLine(undefined), "");
+});

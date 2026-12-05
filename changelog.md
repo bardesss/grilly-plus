@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- Settings is shorter: Network, MQTT, Opengrill and This browser start folded (tap the title to open). When a firmware update is available, a line at the top of Settings says so and jumps to the update card
 - Switching a probe's alarm to Range now starts from a band 10 degrees (18 F) under the target instead of 1 degree. Switching the alarm to Off shows "Alarm off. Undo" for 5 seconds, and Undo puts the target and minimum back
 - While the grill restarts after a firmware install or applied network settings, the top bar says "The grill is restarting…" in a neutral colour instead of the red "Can't reach the grill"
 - The Grill page says "Connecting to the grill…" until the first answer, and shows the "Can't reach the grill" bar after one failed try when the grill never answered

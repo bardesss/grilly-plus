@@ -275,13 +275,16 @@ const Format = (() => {
     return { kind: "unknown", text: "Not checked yet" };
   }
 
+  // The line at the top of Settings when the grill knows about a newer firmware
+  function settingsUpdateLine(version) { return version ? "Update " + version + " is available" : ""; }
+
   // Seconds as m:ss, for the password reset code countdown
   function countdown(seconds) {
     const left = Math.max(0, Math.ceil(seconds));
     return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   }
 
-  return { readyAt, offlineText, isOffline, restartExpected, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
+  return { readyAt, offlineText, isOffline, restartExpected, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, settingsUpdateLine, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
            offReasonText, resumeText, alarmMode, rangeStart, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 
