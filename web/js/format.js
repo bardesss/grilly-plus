@@ -129,13 +129,19 @@ const Format = (() => {
   }
 
   // The offline bar: how old the readings on screen are, or just the problem before the first answer
-  function offlineText(lastReadingMs) {
+  function offlineText(lastReadingMs, restarting) {
+    if (restarting) return "The grill is restarting…";
     return "Can't reach the grill" + (lastReadingMs ? ". Last reading " + clock(lastReadingMs) : "");
   }
 
   // One lost poll is normal on weak WiFi, so two in a row; but with nothing on screen yet, one is enough
   function isOffline(failures, answeredBefore) {
     return failures >= (answeredBefore ? 2 : 1);
+  }
+
+  // A restart the user asked for (firmware install, applied network settings) lasts until this deadline
+  function restartExpected(untilMs, nowMs) {
+    return nowMs < untilMs;
   }
 
   // What goes where the time to target is shown: "In the stall", "ready in ~1h 20m" or ""
@@ -270,7 +276,7 @@ const Format = (() => {
     return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   }
 
-  return { readyAt, offlineText, isOffline, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
+  return { readyAt, offlineText, isOffline, restartExpected, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
            offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 

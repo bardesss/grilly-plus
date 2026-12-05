@@ -56,9 +56,11 @@
       dirty = {};
       Object.values(clears).forEach((box) => { box.checked = false; });
       markDirty();
+      App.expectRestart(60);
       applyNote.textContent = "Applied. The grill is reconnecting, this page picks it up again when it's back.";
       Settings.fill(result);
     } catch (error) {
+      if (error.timeout) App.expectRestart(60);
       applyNote.textContent = error.timeout
         ? "No answer. The grill may be reconnecting, check its new address if this page doesn't come back."
         : error.message;

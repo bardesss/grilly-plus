@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- While the grill restarts after a firmware install or applied network settings, the top bar says "The grill is restarting…" in a neutral colour instead of the red "Can't reach the grill"
 - The Grill page says "Connecting to the grill…" until the first answer, and shows the "Can't reach the grill" bar after one failed try when the grill never answered
 - The red mute bar now says what is alarming ("Brisket is ready. Tap to mute", "2 alarms. Tap to mute") and stays in the top bar on every page, above the offline bar
 - "Saved" and a failed save now show in a line just above the tabs, where you are looking, and a setting that did not save goes back to what the grill has
