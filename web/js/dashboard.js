@@ -87,10 +87,8 @@
     }
 
     // Off mode has no guide lines, so it keeps the lowest and highest reading as a hint of the scale
-    const high = Math.round(result.highest);
-    const low = Math.round(result.lowest);
     card.querySelector(".graph-start").textContent = Format.ago((result.endT - result.startT) / 1000);
-    card.querySelector(".graph-range").textContent = mode !== "off" ? "" : low === high ? high + "°" : low + "–" + high + "°";
+    card.querySelector(".graph-range").textContent = mode !== "off" ? "" : Format.lowHigh(result.lowest, result.highest);
     const nowLabel = card.querySelector(".graph-now");
     const ready = card.querySelector(".graph-ready");
     ready.hidden = !result.forecast;
@@ -122,7 +120,7 @@
     card.querySelector(".probe-status").textContent = statusText;
     const eta = Format.progressNote(probe);
     const time = card.querySelector(".probe-time");
-    time.textContent = eta || Format.duration(probe.connected_seconds);
+    time.textContent = eta || Format.pluggedIn(probe.connected_seconds);
     time.classList.toggle("eta", eta !== "");
     const stepText = Format.stepNote(probe);
     const stepEl = card.querySelector(".probe-step");
