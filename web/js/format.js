@@ -120,8 +120,17 @@ const Format = (() => {
   // The clock time the target is reached, "18:05", for the end of the forecast
   function readyAt(etaSeconds, nowMs = Date.now()) {
     if (!(etaSeconds > 0)) return "";
-    const at = new Date(nowMs + etaSeconds * 1000);
+    return clock(nowMs + etaSeconds * 1000);
+  }
+
+  function clock(ms) {
+    const at = new Date(ms);
     return String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0");
+  }
+
+  // The offline bar: how old the readings on screen are, or just the problem before the first answer
+  function offlineText(lastReadingMs) {
+    return "Can't reach the grill" + (lastReadingMs ? ". Last reading " + clock(lastReadingMs) : "");
   }
 
   // What goes where the time to target is shown: "In the stall", "ready in ~1h 20m" or ""
@@ -243,7 +252,7 @@ const Format = (() => {
     return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   }
 
-  return { readyAt, progressNote, alarmMessage, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
+  return { readyAt, offlineText, progressNote, alarmMessage, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
            offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 

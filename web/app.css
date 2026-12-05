@@ -68,7 +68,12 @@ a { color: var(--accent-text); }
   display: flex; align-items: center; gap: 12px;
   padding: max(12px, env(safe-area-inset-top)) 16px 10px;
   background: var(--bg);
+  flex-wrap: wrap; row-gap: 0;
 }
+/* Bars that must stay on screen (offline now, the alarm mute bar later): a full-width last row of the
+   sticky top bar. Each bar brings its own top margin, so a hidden bar takes no space. */
+.topbar-alerts { flex-basis: 100%; min-width: 0; }
+.topbar .topbar-alerts > * { margin: 10px 0 0; }
 .brand { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
 .wordmark { font-weight: 800; font-size: 21px; letter-spacing: .2px; line-height: 1.1; }
 .wordmark b { color: var(--accent); }
@@ -143,6 +148,9 @@ main { max-width: 1100px; margin: 0 auto; padding: 4px 16px calc(112px + env(saf
   background: var(--bad); color: var(--on-bad); font-weight: 600; font-size: 14px;
 }
 body.offline .live { opacity: .4; }
+/* Offline the big number says "old" instead of its unit, so the state does not rest on the fading alone */
+body.offline .probe-temp .unit { display: none; }
+body.offline .probe-temp::after { content: "old"; font-size: 16px; font-weight: 600; color: var(--muted); margin-left: 6px; }
 
 /* Alarm mute control: a full-width bar in the normal page flow, directly under the top bar, so it
    pushes content down instead of covering it. Same layout on phones and wide screens. */
