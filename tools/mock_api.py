@@ -314,6 +314,7 @@ def grill():
         "update_available": update_available(),
         "hostname": "grilly-plus-%s.local" % SETTINGS["uuid"].replace("-", "")[:8].lower(),
         "battery_percentage": 82, "battery_charging": True, "battery_millivolts": 3950,
+        "heap_free": 63488, "heap_largest": 45056, "heap_min_free": 38912,
         "last_reset_reason": "software", "last_off_reason": "update",
         "clock_known": CLOCK_KNOWN, "resumed_off_s": RESUMED_OFF_S,
         "wifi_connected": True, "wifi_ssid": SETTINGS["wifi_ssid"],

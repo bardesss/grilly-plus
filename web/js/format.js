@@ -41,6 +41,16 @@ const Format = (() => {
     return parts.join(", ");
   }
 
+  // Free heap, its largest block and the lowest free heap since the start, in bytes. A secure
+  // connection needs about 40 KB free with a 17 KB block.
+  function memoryText(free, largest, lowest) {
+    if (!isNumber(free) || !isNumber(largest)) return "";
+    const kb = (bytes) => Math.floor(bytes / 1024) + " KB";
+    const parts = [kb(free) + " free", "largest block " + kb(largest)];
+    if (isNumber(lowest)) parts.push("lowest " + kb(lowest));
+    return parts.join(", ");
+  }
+
   const RESET_REASON_LABELS = {
     power_on: "Power on",
     software: "After an update or restart",
@@ -224,7 +234,7 @@ const Format = (() => {
     return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   }
 
-  return { readyAt, progressNote, alarmMessage, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, resetReasonText,
+  return { readyAt, progressNote, alarmMessage, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
            offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields };
 })();
 

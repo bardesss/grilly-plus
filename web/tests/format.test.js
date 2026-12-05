@@ -180,3 +180,9 @@ test("stepNote shows the next step, or the step to do now", () => {
   assert.equal(Format.stepNote({ next_step: null, step_alert: -1, step_alert_action: "" }), "");
   assert.equal(Format.stepNote({}), "");     // an older grill without steps
 });
+
+test("memoryText shows free memory, the largest block and the lowest point in KB", () => {
+  assert.equal(Format.memoryText(63488, 45056, 38912), "62 KB free, largest block 44 KB, lowest 38 KB");
+  assert.equal(Format.memoryText(63488, 45056, undefined), "62 KB free, largest block 44 KB");
+  assert.equal(Format.memoryText(undefined, undefined, undefined), "");
+});

@@ -3,6 +3,7 @@
 #include <WiFi.h>
 #include <chrono>
 #include "esp_timer.h"
+#include "esp_heap_caps.h"
 
 #include "FoodTypes.h"
 #include "Config.h"
@@ -266,6 +267,9 @@ void JsonUtilities::load_json_status(char *buffer){
     jsondoc["battery_percentage"] = grill::battery_percentage;
     jsondoc["battery_charging"]   = grill::battery_charging;
     jsondoc["battery_millivolts"] = grill::battery_millivolts;
+    jsondoc["heap_free"]          = ESP.getFreeHeap();
+    jsondoc["heap_largest"]       = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+    jsondoc["heap_min_free"]      = ESP.getMinFreeHeap();
     jsondoc["last_reset_reason"]  = grill::last_reset_reason;
     jsondoc["last_off_reason"]    = grill::last_off_reason;
     jsondoc["clock_known"]        = grill::clock_known();

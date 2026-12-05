@@ -94,6 +94,18 @@ components:
           type: integer
           example: 3950
           description: The battery cell voltage in millivolts. 0 when the fuel gauge could not be read.
+        heap_free:
+          type: integer
+          example: 63488
+          description: Free heap in bytes
+        heap_largest:
+          type: integer
+          example: 45056
+          description: The largest free heap block in bytes. A secure connection needs about 17 KB in one block.
+        heap_min_free:
+          type: integer
+          example: 38912
+          description: The lowest free heap since the grill started, in bytes
         last_reset_reason:
           type: string
           example: software
@@ -1169,7 +1181,7 @@ paths:
                       history = GET /history; eta = eta_seconds per probe; clear_history = POST /history/clear and
                       MQTT config/clear_history; alarm_mute = POST /alarm/mute and MQTT config/mute; alarm_probes =
                       alarm per probe in /grill; calibration_offset = offset_celcius per probe; diagnostics = reset,
-                      off reason and battery millivolts in /grill; ota_upload = POST /update; github_update = update_available
+                      off reason, battery millivolts and heap in /grill; ota_upload = POST /update; github_update = update_available
                       in /grill and the /update/latest, /update/check and /update/install endpoints;
                       admin_reset = POST /admin/reset/start, /admin/reset/cancel and /admin/reset;
                       timers = timers and alarm_timers in /grill, POST /timers and /timers/cancel;

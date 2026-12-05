@@ -17,6 +17,7 @@
     fields.uuid.textContent = status.unique_id;
 
     fields.battery.textContent = Format.batteryDiagnostics(status.battery_percentage, status.battery_charging, status.battery_millivolts);
+    fields.memory.textContent = Format.memoryText(status.heap_free, status.heap_largest, status.heap_min_free);
     fields.restart.textContent = Format.resetReasonText(status.last_reset_reason);
     fields.off.textContent = Format.offReasonText(status.last_off_reason);
     const resumed = Format.resumeText(status.resumed_off_s);
@@ -41,6 +42,7 @@
       '  <h2 class="card-title"><span>Diagnostics</span></h2>' +
       '  <dl class="card about-list">' +
       '    <dt>Battery</dt><dd data-about="battery"></dd>' +
+      '    <dt>Memory</dt><dd data-about="memory"></dd>' +
       '    <dt>Last restart</dt><dd data-about="restart"></dd>' +
       '    <dt>Last switched off</dt><dd data-about="off"></dd>' +
       '    <dt data-about="resumedLabel" hidden>Last start</dt><dd data-about="resumed" hidden></dd>' +
