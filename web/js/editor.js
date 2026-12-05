@@ -26,7 +26,7 @@ const Editor = (() => {
   let clearTimer = null;
   let clearNote;
   let generation = 0;
-  let fineLoading = false;
+  let fineLoadingGen = -1;   // the generation whose loadFine() is in flight; an older one doesn't block
 
   function unit() {
     const status = App.getStatus();
@@ -297,7 +297,7 @@ const Editor = (() => {
   // it - without this, a late response could put the pre-clear fine data back on screen.
   async function loadFine(id) {
     const gen = generation;
-    fineLoading = true;
+    fineLoadingGen = gen;
     try {
       const response = await Api.get("/api/history?probe=" + id, 5000);
       if (probeId !== id || gen !== generation) return;
@@ -306,7 +306,7 @@ const Editor = (() => {
     } catch (error) {
       if (probeId === id && gen === generation) fine = [];   // the whole-cook points still fill the last 30 minutes
     } finally {
-      fineLoading = false;
+      if (fineLoadingGen === gen) fineLoadingGen = -1;
     }
     if (probeId !== id || gen !== generation) return;
     chartKey = "";
@@ -316,7 +316,7 @@ const Editor = (() => {
   function onRangeChange() {
     range = [...rangeInputs].find((input) => input.checked).value;
     chartKey = "";
-    if (range === "recent" && fine === null && !fineLoading) loadFine(probeId);
+    if (range === "recent" && fine === null && fineLoadingGen !== generation) loadFine(probeId);
     drawChart(App.getStatus());
   }
 
