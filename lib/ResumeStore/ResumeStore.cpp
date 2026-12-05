@@ -9,8 +9,7 @@ namespace {
     const char* FILE_PATH = "/resume.bin";
     const char* TEMP_PATH = "/resume.tmp";
 
-    bool    mounted = false;
-    uint8_t buffer[sizeof(resume::Snapshot) + 64];     // encoded snapshot, too big for a stack
+    bool mounted = false;
 }
 
 bool begin(){
@@ -21,14 +20,18 @@ bool begin(){
 
 bool save(const resume::Snapshot& snapshot){
     if(!mounted){ return false; }
-    size_t size = resume::encode(snapshot, buffer, sizeof(buffer));
-    if(size == 0){ return false; }
+    // Written in pieces, straight from the snapshot: an encoded copy would take another 5.9 KB of RAM
+    uint8_t  header[resume::HEADER_SIZE];
+    resume::write_header(header);
+    uint32_t crc = resume::checksum(header, snapshot);
 
     File file = LittleFS.open(TEMP_PATH, "w");
     if(!file){ return false; }
-    size_t written = file.write(buffer, size);
+    size_t written = file.write(header, sizeof(header));
+    written += file.write(reinterpret_cast<const uint8_t*>(&snapshot), sizeof(snapshot));
+    written += file.write(reinterpret_cast<const uint8_t*>(&crc), sizeof(crc));
     file.close();
-    if(written != size){
+    if(written != resume::encoded_size()){
         LittleFS.remove(TEMP_PATH);
         return false;
     }
@@ -44,9 +47,16 @@ bool load(resume::Snapshot& snapshot){
 
     File file = LittleFS.open(FILE_PATH, "r");
     if(!file){ return false; }
-    size_t size = file.read(buffer, sizeof(buffer));
+    // Read straight into the snapshot, cleared again on a refusal
+    uint8_t  header[resume::HEADER_SIZE];
+    uint32_t crc = 0;
+    bool whole = file.size() == resume::encoded_size()
+              && file.read(header, sizeof(header)) == sizeof(header)
+              && file.read(reinterpret_cast<uint8_t*>(&snapshot), sizeof(snapshot)) == sizeof(snapshot)
+              && file.read(reinterpret_cast<uint8_t*>(&crc), sizeof(crc)) == sizeof(crc);
     file.close();
-    if(resume::decode(buffer, size, snapshot)){ return true; }
+    if(whole && resume::check(header, snapshot, crc)){ return true; }
+    memset(&snapshot, 0, sizeof(snapshot));     // not half a file in the snapshot the saves reuse
 
     Serial.println("Resume: the saved cook is unreadable or of another version, removed");
     LittleFS.remove(FILE_PATH);

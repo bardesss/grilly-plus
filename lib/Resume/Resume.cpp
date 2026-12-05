@@ -11,18 +11,42 @@ static_assert(std::is_trivially_copyable<ProbeState>::value, "copied byte for by
 static_assert(std::is_trivially_copyable<Snapshot>::value, "copied byte for byte");
 
 namespace {
-// magic (4), version (2), probe_size (2)
-constexpr size_t HEADER_SIZE = 8;
-constexpr size_t CRC_SIZE    = 4;
-}
-
-uint32_t crc32(const uint8_t* data, size_t size){
-    uint32_t crc = 0xFFFFFFFF;
+// CRC-32 over several pieces: start with 0xFFFFFFFF, invert at the end
+uint32_t crc32_update(uint32_t crc, const uint8_t* data, size_t size){
     for(size_t i = 0; i < size; i++){
         crc ^= data[i];
         for(int bit = 0; bit < 8; bit++){ crc = (crc >> 1) ^ (0xEDB88320 & (0u - (crc & 1))); }
     }
-    return ~crc;
+    return crc;
+}
+}
+
+uint32_t crc32(const uint8_t* data, size_t size){
+    return ~crc32_update(0xFFFFFFFF, data, size);
+}
+
+void write_header(uint8_t* out){
+    uint32_t magic      = MAGIC;
+    uint16_t version    = VERSION;
+    uint16_t probe_size = sizeof(ProbeState);
+    memcpy(out, &magic, 4);
+    memcpy(out + 4, &version, 2);
+    memcpy(out + 6, &probe_size, 2);
+}
+
+uint32_t checksum(const uint8_t* header, const Snapshot& snapshot){
+    uint32_t crc = crc32_update(0xFFFFFFFF, header, HEADER_SIZE);
+    return ~crc32_update(crc, reinterpret_cast<const uint8_t*>(&snapshot), sizeof(Snapshot));
+}
+
+bool check(const uint8_t* header, const Snapshot& snapshot, uint32_t crc){
+    uint32_t magic;
+    uint16_t version, probe_size;
+    memcpy(&magic, header, 4);
+    memcpy(&version, header + 4, 2);
+    memcpy(&probe_size, header + 6, 2);
+    if(magic != MAGIC || version != VERSION || probe_size != sizeof(ProbeState)){ return false; }
+    return crc == checksum(header, snapshot);
 }
 
 size_t encoded_size(){
@@ -31,14 +55,9 @@ size_t encoded_size(){
 
 size_t encode(const Snapshot& snapshot, uint8_t* out, size_t size){
     if(out == nullptr || size < encoded_size()){ return 0; }
-    uint32_t magic      = MAGIC;
-    uint16_t version    = VERSION;
-    uint16_t probe_size = sizeof(ProbeState);
-    memcpy(out, &magic, 4);
-    memcpy(out + 4, &version, 2);
-    memcpy(out + 6, &probe_size, 2);
+    write_header(out);
     memcpy(out + HEADER_SIZE, &snapshot, sizeof(Snapshot));
-    uint32_t crc = crc32(out, HEADER_SIZE + sizeof(Snapshot));
+    uint32_t crc = checksum(out, snapshot);
     memcpy(out + HEADER_SIZE + sizeof(Snapshot), &crc, CRC_SIZE);
     return encoded_size();
 }

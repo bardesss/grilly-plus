@@ -51,6 +51,35 @@ void test_round_trip(){
     TEST_ASSERT_EQUAL(0, encode(snapshot, buffer, encoded_size() - 1));   // doesn't fit
 }
 
+// The file is written in three pieces (header, the snapshot as it is, the CRC) without an encoded
+// copy in memory; the bytes are the same as encode() gives, so older saves stay readable
+void test_pieces_match_encode(){
+    fill(snapshot);
+    size_t size = encode(snapshot, buffer, sizeof(buffer));
+    uint8_t header[HEADER_SIZE];
+    write_header(header);
+    TEST_ASSERT_EQUAL_MEMORY(buffer, header, HEADER_SIZE);
+    uint32_t crc = checksum(header, snapshot);
+    TEST_ASSERT_EQUAL_MEMORY(buffer + size - CRC_SIZE, &crc, CRC_SIZE);
+}
+
+// Reading straight into the snapshot: check() accepts what encode() wrote and refuses a damaged
+// snapshot, another version or a wrong CRC
+void test_check_pieces(){
+    fill(snapshot);
+    uint8_t header[HEADER_SIZE];
+    write_header(header);
+    uint32_t crc = checksum(header, snapshot);
+    TEST_ASSERT_TRUE(check(header, snapshot, crc));
+    TEST_ASSERT_FALSE(check(header, snapshot, crc ^ 1));
+    snapshot.history_clock_s++;
+    TEST_ASSERT_FALSE(check(header, snapshot, crc));
+    snapshot.history_clock_s--;
+    uint16_t version = VERSION - 1;
+    memcpy(header + 4, &version, 2);
+    TEST_ASSERT_FALSE(check(header, snapshot, checksum(header, snapshot)));
+}
+
 void test_round_trip_with_timers(){
     fill(snapshot);
     size_t size = encode(snapshot, buffer, sizeof(buffer));
@@ -165,6 +194,8 @@ int main(int argc, char** argv){
     RUN_TEST(test_round_trip);
     RUN_TEST(test_decode_rejects_truncated_and_bad_crc);
     RUN_TEST(test_decode_rejects_other_version);
+    RUN_TEST(test_pieces_match_encode);
+    RUN_TEST(test_check_pieces);
     RUN_TEST(test_decide);
     RUN_TEST(test_flags_apply_only_to_same_target);
     RUN_TEST(test_steps_done_for);
