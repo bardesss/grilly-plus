@@ -68,9 +68,9 @@ const Timers = (() => {
     dialog.innerHTML =
       '<h2 id="timer-dialog-title">New timer</h2>' +
       '<form method="dialog" novalidate>' +
+      '<div class="timer-quick">' + QUICK_MINUTES.map((m) => '<button type="button" class="chip-button" data-minutes="' + m + '">' + m + ' min</button>').join("") + '</div>' +
+      '<label class="field"><span>Minutes</span><input name="minutes" type="number" inputmode="numeric" min="1" max="1440"></label>' +
       '<label class="field"><span>Name</span><input name="name" maxlength="24" autocomplete="off" placeholder="Timer"></label>' +
-      '<label class="field"><span>Minutes</span><input name="minutes" type="number" inputmode="numeric" min="1" max="1440" required></label>' +
-      '<div class="timer-quick">' + QUICK_MINUTES.map((m) => '<button type="button" class="chip-button" data-minutes="' + m + '">' + m + '</button>').join("") + '</div>' +
       '<p class="hint hint-error" role="status" hidden></p>' +
       '<div class="confirm-dialog-buttons">' +
       '<button type="button" class="button" data-cancel>Cancel</button>' +
@@ -79,16 +79,12 @@ const Timers = (() => {
     const form = dialog.querySelector("form");
     const minutes = form.elements.minutes;
     const error = dialog.querySelector(".hint-error");
-    dialog.querySelectorAll("[data-minutes]").forEach((button) => button.addEventListener("click", () => {
-      minutes.value = button.dataset.minutes;
-    }));
     dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const value = parseInt(minutes.value, 10);
+    let starting = false;
+    async function start(value) {
+      if (starting) return;
       if (!(value >= 1 && value <= 1440)) { error.textContent = "Fill in 1 to 1440 minutes."; error.hidden = false; minutes.focus(); return; }
-      const submit = form.querySelector('[type="submit"]');
-      submit.disabled = true;
+      starting = true;
       try {
         const timer = await Api.post("/api/timers", { name: form.elements.name.value.trim(), minutes: value });
         timers.forEach((t) => { t.remaining_s = secondsLeft(t); });   // re-based on now
@@ -100,8 +96,17 @@ const Timers = (() => {
         error.textContent = e.message;
         error.hidden = false;
       } finally {
-        submit.disabled = false;
+        starting = false;
       }
+    }
+    // A quick button starts the timer at once, with whatever name is typed so far
+    dialog.querySelectorAll("[data-minutes]").forEach((button) => button.addEventListener("click", () => {
+      minutes.value = button.dataset.minutes;
+      start(parseInt(button.dataset.minutes, 10));
+    }));
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      start(parseInt(minutes.value, 10));
     });
     Dialog.place(dialog);
   }
@@ -112,7 +117,6 @@ const Timers = (() => {
     form.reset();
     dialog.querySelector(".hint-error").hidden = true;
     if (!Dialog.isModal(dialog)) Dialog.reshow(dialog);
-    form.elements.name.focus();
   }
 
   function onStatus(status) {
