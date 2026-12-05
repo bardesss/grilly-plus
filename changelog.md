@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- Screen readers: Grill and About now have a heading, the eye button next to a secret says what it shows ("Show topic URL"), the page behind the probe editor can no longer be reached while it is open, and a probe card is no longer announced again every second. The ntfy and webhook URL fields no longer trigger password-manager prompts
 - The probe editor title now reads "1 · Brisket" like the card and follows the name as you type. The food list is called "Preset", and "Save as preset" moved down next to Download CSV so it no longer looks like part of that list
 - "Send test" in Notifications now says "Set up a service first" under the button while it is greyed out, instead of only in a tooltip
 - Both firmware buttons in Settings are now called "Install", the fold-outs (Static IP, Hotspot address, Built-in presets) have a chevron like the other fold-outs, and the Network "Remove saved password" option says it takes effect when you tap Apply

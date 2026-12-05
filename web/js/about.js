@@ -29,6 +29,7 @@
   function mount(el) {
     el.innerHTML =
       '<div class="about">' +
+      '  <h1 class="visually-hidden">About</h1>' +
       '  <div class="wordmark about-wordmark">Grilly<b>+</b></div>' +
       '  <dl class="card about-list">' +
       '    <dt>Grill</dt><dd data-about="name"></dd>' +

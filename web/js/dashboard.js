@@ -130,8 +130,8 @@
     stepEl.hidden = stepText === "";
     stepEl.classList.toggle("now", probe.step_alert >= 0);
     drawGraph(card, probe, unit);
-    card.setAttribute("aria-label",
-      probe.name + ", " + Format.temperature(probe.temperature, unit) + (statusText ? ", " + statusText : "") + (eta ? ", " + eta : "") + (stepText ? ", " + stepText : "") + ". Edit probe");
+    const label = probe.name + ", " + Format.temperature(probe.temperature, unit) + (statusText ? ", " + statusText : "") + (eta ? ", " + eta : "") + (stepText ? ", " + stepText : "") + ". Edit probe";
+    if (card.getAttribute("aria-label") !== label) card.setAttribute("aria-label", label);   // a rewrite every second gets announced again
   }
 
   function render(status) {
@@ -161,6 +161,7 @@
 
   function mount(el) {
     el.innerHTML =
+      '<h1 class="visually-hidden">Grill</h1>' +
       '<p class="connecting">Connecting to the grill…</p>' +
       '<div class="timer-row"></div>' +
       '<div class="probe-list"></div>' +
