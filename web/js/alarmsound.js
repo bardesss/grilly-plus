@@ -9,7 +9,8 @@ const AlarmSound = (() => {
   let timer = null;
   let title = null;
   let dialog = null;
-  let dismissed = false;   // closed or muted: stays away until this alarm is over, the grill takes ~2 s to stop
+  let dismissed = null;    // the alarms that were hidden or muted; a new one brings the dialog back
+  let current = [];        // the alarms in the last status
 
   function enabled() {
     try { return localStorage.getItem(KEY) !== "off"; } catch (error) { return true; }
@@ -68,10 +69,20 @@ const AlarmSound = (() => {
     title = null;
   }
 
+  // Which alarms sound: probes as "p1", finished timers as "t3"
+  function alarmIds(status) {
+    return status.probes.filter((probe) => probe.alarm && probe.connected).map((probe) => "p" + probe.probe_id)
+      .concat((status.timers || []).filter((timer) => timer.done).map((timer) => "t" + timer.id));
+  }
+
+  function hasNew(ids, hidden) {
+    return hidden === null || ids.some((id) => !hidden.includes(id));
+  }
+
   // Mute from the dialog or the bar at the top
   function muted() {
     stop();
-    dismissed = true;
+    dismissed = current;
     if (dialog && dialog.open) dialog.close();
   }
 
@@ -83,11 +94,11 @@ const AlarmSound = (() => {
       '<h2 id="alarm-dialog-title"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span></span></h2>' +
       '<ul class="alarm-dialog-list"></ul>' +
       '<div class="confirm-dialog-buttons">' +
-      '<button type="button" class="button" data-close>Close</button>' +
-      '<button type="button" class="button primary" data-mute>Mute</button>' +
+      '<button type="button" class="button primary alarm-mute" data-mute>Mute alarm</button>' +
+      '<button type="button" class="link-button alarm-hide" data-close>Hide</button>' +
       "</div>";
     Dialog.place(dialog);
-    const close = () => { dismissed = true; dialog.close(); };
+    const close = () => { dismissed = current; dialog.close(); };
     dialog.querySelector("[data-close]").addEventListener("click", close);
     dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
     // The header's mute button does the request and keeps its own bar hidden while the grill catches up
@@ -121,10 +132,15 @@ const AlarmSound = (() => {
 
   function onStatus(status) {
     if (status.alarm_sounding) {
-      if (!dismissed) showDialog(status);
+      current = alarmIds(status);
+      if (hasNew(current, dismissed)) {
+        dismissed = null;
+        showDialog(status);
+      }
       if (enabled()) start(); else stop();
     } else {
-      dismissed = false;
+      dismissed = null;
+      current = [];
       if (dialog && dialog.open) dialog.close();
       stop();
     }
@@ -159,5 +175,7 @@ const AlarmSound = (() => {
     App.pollInBackground(wantsBackground);
   }
 
-  return { enabled, setEnabled, play, stop };
+  return { enabled, setEnabled, play, stop, alarmIds, hasNew };
 })();
+
+if (typeof module === "object" && module.exports) module.exports = AlarmSound;

@@ -322,6 +322,9 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 .alarm-dialog-list { margin: 0 0 20px; padding: 0; list-style: none; color: var(--muted); line-height: 1.45; }
 .alarm-dialog-list li + li { margin-top: 10px; }
 .alarm-dialog-list strong { color: var(--text); font-weight: 600; }
+.alarm-dialog .confirm-dialog-buttons { flex-direction: column; gap: 4px; }
+.alarm-dialog .alarm-mute { min-height: 56px; font-size: 17px; }
+.alarm-dialog .alarm-hide { align-self: center; padding: 8px 24px; }
 @media (max-width: 420px) {
   .confirm-dialog-buttons .button { flex: 1; }
 }
