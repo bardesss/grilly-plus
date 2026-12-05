@@ -2,6 +2,20 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const Format = require("../js/format.js");
 
+test("the editor opens with what the live status knows about the probe, not the last probe's settings", () => {
+  const status = { probes: [
+    { probe_id: 1, name: "Ribs", type_icon: "pork", target_temperature: 95, minimum_temperature: 0, rest_minutes: 30,
+      temperature: 60, connected: true, next_step: { action: "Wrap", temperature: 74 } },
+    { probe_id: 2, name: "Pit", type_icon: "pit", target_temperature: 120, minimum_temperature: 100 },
+  ] };
+  assert.deepEqual(Format.editorPreview(status, 1),
+    { probe_id: 1, name: "Ribs", type_icon: "pork", target_temperature: 95, minimum_temperature: 0, rest_minutes: 30, steps: [] });
+  assert.equal(Format.editorPreview(status, 2).minimum_temperature, 100);
+  assert.equal(Format.editorPreview(status, 2).rest_minutes, 0);
+  assert.equal(Format.editorPreview(status, 3), null);
+  assert.equal(Format.editorPreview(null, 1), null);
+});
+
 const probe = (temperature, target, minimum = 0) =>
   ({ temperature, target_temperature: target, minimum_temperature: minimum });
 
