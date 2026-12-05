@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changes
+- The firmware is about 200 KB smaller (flash 83% to 72% full), which leaves room for new features, and uses about 5 KB less memory
+
 ### Fixes
 - A notification and an update check no longer open their secure connections at the same time, and each waits up to 30 seconds for enough free memory instead of failing at once. The serial log shows the free memory before each secure connection
 - An update that finishes just after the 5 minute limit is no longer reported as "The update took too long" on the next start; the grill already boots the new firmware
