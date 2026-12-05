@@ -49,6 +49,12 @@ const Editor = (() => {
     return [...modeInputs].find((input) => input.checked).value;
   }
 
+  // "1 · Brisket", like the card; follows the name while it is typed
+  function updateTitle() {
+    const name = nameInput.value.trim();
+    title.textContent = name ? probeId + " · " + name : "Probe " + probeId;
+  }
+
   function showMode(current) {
     shownMode = current;
     targetGroup.hidden = current === "off";
@@ -148,6 +154,7 @@ const Editor = (() => {
     setFood(fields.type_icon);
     if (Presets.shouldRename(nameInput.value, probeId)) {
       nameInput.value = preset.name;
+      updateTitle();
       fields.name = preset.name;
     }
     save(fields, { immediate: true });
@@ -253,6 +260,7 @@ const Editor = (() => {
     minStepper.setSuffix(Format.unitSymbol(unit()));
 
     if (!typing(nameInput)) nameInput.value = probe.name;
+    updateTitle();
     if (!editing(foodGroup)) setFood(probe.type_icon || "");
     const current = Format.alarmMode(probe);
     if (!editing(forms[0].querySelector(".segmented"))) {
@@ -428,7 +436,7 @@ const Editor = (() => {
     probeId = id;
     returnFocus = trigger || null;
     Presets.load();     // presets of your own may have changed on another phone
-    title.textContent = "Probe " + id;
+    title.textContent = "Probe " + id;   // until fill() knows the name
     Controls.showNote(note, "idle");
     forms.forEach((f) => { f.disabled = true; });
     typeDetails.open = false;   // its offset and references are the last probe's until the load
@@ -516,14 +524,13 @@ const Editor = (() => {
       '    <label><input type="radio" name="editor-mode" value="target"><span>Target</span></label>' +
       '    <label><input type="radio" name="editor-mode" value="range"><span>Range</span></label>' +
       '  </div></fieldset>' +
-      '  <label class="field" id="editor-preset-group"><span>Food</span><select id="editor-preset">' +
+      '  <label class="field" id="editor-preset-group"><span>Preset</span><select id="editor-preset">' +
       '    <option value="">Pick a food to set the target</option></select></label>' +
       '  <div class="field" id="editor-min-group"><span class="field-label">Minimum temperature</span><div id="editor-min"></div></div>' +
       '  <div class="field" id="editor-target-group"><span class="field-label" id="editor-target-label"></span><div id="editor-target"></div></div>' +
       '  <div class="field" id="editor-steps-group"><span class="field-label">Steps</span><div id="editor-steps"></div></div>' +
       '  <div class="field" id="editor-rest-group"><span class="field-label">Rest timer</span><div id="editor-rest"></div>' +
       '    <p class="hint">Starts when the target is reached, so you know when to slice. 0 is off.</p></div>' +
-      '  <button type="button" class="link-button" id="editor-save-preset">Save as preset</button>' +
       '  <label class="field"><span>Name</span><input id="editor-name" maxlength="32" autocomplete="off"></label>' +
       '  <fieldset class="food-picker"><legend>Icon: <span id="editor-food-name">None</span></legend><div class="options"></div></fieldset>' +
       '</fieldset>' +
@@ -547,6 +554,7 @@ const Editor = (() => {
       '  </details>' +
       '</fieldset>' +
       '<div class="editor-actions">' +
+      '  <button type="button" class="link-button" id="editor-save-preset">Save as preset</button>' +
       '  <button type="button" class="link-button" id="editor-csv">Download CSV</button>' +
       '  <button type="button" class="link-button danger" id="editor-clear">Clear history</button>' +
       '</div>' +
@@ -617,6 +625,7 @@ const Editor = (() => {
       },
     });
 
+    nameInput.addEventListener("input", updateTitle);
     nameInput.addEventListener("change", () => save({ name: nameInput.value.trim() }, { immediate: true }));
     nameInput.addEventListener("keydown", (event) => { if (event.key === "Enter") nameInput.blur(); });
     modeInputs.forEach((input) => input.addEventListener("change", onModeChange));
