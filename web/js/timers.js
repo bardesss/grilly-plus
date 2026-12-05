@@ -14,6 +14,34 @@ const Timers = (() => {
     return Math.max(0, timer.remaining_s - (Date.now() - syncedAt) / 1000);
   }
 
+  // The stop flow of one chip. A running timer needs a second tap within 4 s (a 90 minute timer
+  // should not die from a stray touch); a finished one is dismissed with one tap. States are
+  // reported through onChange(state, text): idle, armed, stopping, stopped, failed.
+  function stopper({ id, done, post, set, clear, onChange }) {
+    let state = "idle";
+    let timer = null;
+    function change(next, text) { state = next; onChange(next, text || ""); }
+    async function tap() {
+      if (state === "stopping") return;
+      if (state !== "armed" && !done) {
+        change("armed", "Tap again to stop");
+        timer = set(() => change("idle"), 4000);
+        return;
+      }
+      clear(timer);
+      change("stopping");
+      try {
+        await post("/api/timers/cancel", { id });
+        change("stopped");
+      } catch (error) {
+        if (error.status === 404) change("stopped");
+        else change("failed", "Not stopped: " + (error.message || "no answer"));
+      }
+    }
+    function reset() { if (state !== "stopping") change("idle"); }
+    return { tap, reset };
+  }
+
   function chip(timer) {
     const el = document.createElement("div");
     el.className = "timer-chip" + (timer.done ? " done" : "");
@@ -23,7 +51,34 @@ const Timers = (() => {
       '<button type="button" class="timer-stop" aria-label="Stop timer"><svg class="icon"><use href="#i-close"/></svg></button>';
     el.querySelector(".timer-name").textContent = timer.name;
     el.querySelector(".timer-stop").setAttribute("aria-label", "Stop " + timer.name);
-    el.querySelector(".timer-stop").addEventListener("click", () => stop(timer.id, el));
+    const button = el.querySelector(".timer-stop");
+    const left = el.querySelector(".timer-left");
+    const note = document.createElement("span");
+    note.className = "timer-note";
+    el.insertBefore(note, button);
+    let noteTimer = null;
+    const flow = stopper({
+      id: timer.id,
+      done: timer.done,
+      post: (path, body) => Api.post(path, body),
+      set: (fn, ms) => setTimeout(fn, ms),
+      clear: (t) => clearTimeout(t),
+      onChange(state, text) {
+        clearTimeout(noteTimer);
+        el.classList.toggle("stopping", state === "stopping");
+        el.classList.toggle("armed", state === "armed");
+        el.classList.toggle("failed", state === "failed");
+        note.textContent = text;
+        left.hidden = text !== "";
+        button.setAttribute("aria-label", (state === "armed" ? "Tap again to stop " : "Stop ") + timer.name);
+        if (state === "failed") noteTimer = setTimeout(() => flow.reset(), 6000);
+        if (state === "stopped") {
+          timers = timers.filter((t) => t.id !== timer.id);
+          render();
+        }
+      },
+    });
+    button.addEventListener("click", () => flow.tap());
     return el;
   }
 
@@ -47,18 +102,6 @@ const Timers = (() => {
     const running = timers.some((t) => !t.done);
     if (running && !ticker) ticker = setInterval(tick, 1000);
     if (!running && ticker) { clearInterval(ticker); ticker = null; }
-  }
-
-  async function stop(id, el) {
-    el.classList.add("stopping");
-    try {
-      await Api.post("/api/timers/cancel", { id });
-      timers = timers.filter((t) => t.id !== id);
-      render();
-    } catch (error) {
-      el.classList.remove("stopping");
-      if (error.status === 404) { timers = timers.filter((t) => t.id !== id); render(); }
-    }
   }
 
   function buildDialog() {
@@ -135,5 +178,7 @@ const Timers = (() => {
     App.onStatus(onStatus);
   }
 
-  return { mount };
+  return { mount, stopper };
 })();
+
+if (typeof module === "object" && module.exports) module.exports = Timers;
