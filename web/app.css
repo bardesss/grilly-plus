@@ -461,7 +461,10 @@ details.probe-type[open] summary .icon { transform: rotate(90deg); }
 .scan-results .hint { margin: 0; }
 .check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
-details.advanced summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--accent-text); cursor: pointer; }
+details.advanced summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--accent-text); cursor: pointer; list-style: none; }
+details.advanced summary::-webkit-details-marker { display: none; }
+details.advanced summary::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+details.advanced[open] summary::after { transform: rotate(135deg); }
 .settings-card [data-apply] { margin-top: 12px; width: 100%; }
 
 /* Firmware updates card */
