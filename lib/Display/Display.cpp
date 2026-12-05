@@ -6,8 +6,6 @@
 #include <chrono>
 #include "esp_timer.h"
 #include <string>
-#include <iomanip>
-#include <sstream>
 
 #include "Display.h"
 #include "FoodTypes.h"
@@ -811,16 +809,13 @@ std::string disp::get_connection_time(int connectedProbe) {
     }
     
     elapsed_seconds = (long)(esp_timer_get_time() / 1000000LL) - connected_since;    // uptime, like connected_time
-    std::ostringstream oss;
-
-    int hours = elapsed_seconds / 3600;   
-    int minutes = (elapsed_seconds / 60) % 60;  
+    int hours = elapsed_seconds / 3600;
+    int minutes = (elapsed_seconds / 60) % 60;
     int seconds = elapsed_seconds % 60;
 
-     oss << std::setfill('0') << std::setw(2) << hours << ":"
-         << std::setfill('0') << std::setw(2) << minutes << ":"
-         << std::setfill('0') << std::setw(2) << seconds;
-    return oss.str();
+    char text[16];    // snprintf, not ostringstream: the stream pulls in about 100 KB of C++ locale code
+    snprintf(text, sizeof(text), "%02d:%02d:%02d", hours, minutes, seconds);
+    return text;
 }
 
 
