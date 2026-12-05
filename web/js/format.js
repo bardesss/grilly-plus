@@ -210,6 +210,15 @@ const Format = (() => {
     return changed;
   }
 
+  // What the editor can show from /api/grill while /api/probes loads; no steps (only the next is there)
+  // and no probe type, so nothing of the probe opened before stays on screen
+  function editorPreview(status, id) {
+    const probe = status && status.probes.find((p) => p.probe_id === id);
+    if (!probe) return null;
+    return { probe_id: id, name: probe.name, type_icon: probe.type_icon || "", target_temperature: probe.target_temperature,
+             minimum_temperature: probe.minimum_temperature, rest_minutes: probe.rest_minutes || 0, steps: [] };
+  }
+
   function checkedAgo(seconds) {
     if (!(seconds >= 0)) return "Never checked";
     if (seconds < 60) return "checked just now";
@@ -235,7 +244,7 @@ const Format = (() => {
   }
 
   return { readyAt, progressNote, alarmMessage, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
-           offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields };
+           offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = Format;

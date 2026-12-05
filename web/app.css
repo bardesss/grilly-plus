@@ -285,6 +285,9 @@ body.offline .live { opacity: .4; }
 .sheet-head { display: flex; align-items: center; gap: 10px; }
 .sheet-head h2 { margin: 0 auto 0 0; font-size: 19px; }
 .sheet-live { margin: 2px 0 4px; font-size: 14px; color: var(--muted); }
+.editor-form:disabled { opacity: .4; }
+.editor-load-error { display: flex; align-items: center; gap: 12px; margin: 8px 0; color: var(--bad); font-weight: 600; font-size: 14px; }
+.editor-load-error p { margin: 0; flex: 1; }
 .icon-button {
   display: inline-flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface-2); cursor: pointer;

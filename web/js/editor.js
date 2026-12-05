@@ -8,7 +8,7 @@ const Editor = (() => {
     custom: "Custom",
   };
 
-  let backdrop, sheet, form, title, live, note, nameInput, modeInputs;
+  let backdrop, sheet, form, title, live, note, nameInput, modeInputs, loadError, loadErrorText, typeDetails;
   let targetGroup, targetLabel, minGroup, targetStepper, minStepper, restGroup, restStepper, stepsGroup, stepRows;
   let presetGroup, presetSelect, presetKey = null, savePresetButton, savePresetTimer = null;
   let typeSelect, typeName, customBox, offsetStepper;
@@ -247,6 +247,12 @@ const Editor = (() => {
     else stepRows.setTarget(targetStepper.get());
     showMode(mode());   // follows the radios, which keep the user's choice while they're editing it
 
+    // A preview from the live status has no probe type: blank it until /api/probes answers
+    if (probe.probe_type === undefined) {
+      typeName.textContent = "";
+      customBox.hidden = true;
+      return;
+    }
     if (!editing(typeSelect)) typeSelect.value = TYPES[probe.probe_type] ? probe.probe_type : "custom";
     typeName.textContent = TYPES[typeSelect.value];
     customBox.hidden = typeSelect.value !== "custom";
@@ -402,6 +408,8 @@ const Editor = (() => {
     title.textContent = "Probe " + id;
     Controls.showNote(note, "idle");
     form.disabled = true;
+    typeDetails.open = false;   // its offset and references are the last probe's until the load
+    fill(Format.editorPreview(App.getStatus(), id), true);
     updateLive(App.getStatus());
     range = "cook";
     fine = null;
@@ -411,11 +419,19 @@ const Editor = (() => {
     resetClear();
     drawChart(App.getStatus());
     show();
+    load(id);
+  }
+
+  // The full settings; until they arrive the form stays disabled. A failure says so above the form
+  async function load(id) {
+    loadError.hidden = true;
     try {
       const probes = await Api.get("/api/probes", 5000);
       if (probeId === id) fill(probes.find((p) => p.probe_id === id));
     } catch (error) {
-      Controls.showNote(note, "error", error, false);   // a load error, not a refused save
+      if (probeId !== id) return;
+      loadErrorText.textContent = "Couldn't load this probe's settings" + (error && error.message ? ". " + error.message + "." : ".");
+      loadError.hidden = false;
     }
   }
 
@@ -476,6 +492,8 @@ const Editor = (() => {
       '    <label><input type="radio" name="editor-range" value="cook"><span>Whole cook</span></label>' +
       '  </div></fieldset>' +
       '</div>' +
+      '<div class="editor-load-error" role="alert" hidden><p></p>' +
+      '  <button type="button" class="button">Try again</button></div>' +
       '<fieldset class="editor-form">' +
       '  <label class="field"><span>Name</span><input id="editor-name" maxlength="32" autocomplete="off"></label>' +
       '  <fieldset class="food-picker"><legend>Icon</legend><div class="options"></div></fieldset>' +
@@ -511,6 +529,10 @@ const Editor = (() => {
     document.body.append(backdrop, sheet);
 
     form = sheet.querySelector(".editor-form");
+    loadError = sheet.querySelector(".editor-load-error");
+    loadErrorText = loadError.querySelector("p");
+    loadError.querySelector("button").addEventListener("click", () => { if (probeId !== null) load(probeId); });
+    typeDetails = sheet.querySelector(".probe-type");
     title = sheet.querySelector("#editor-title");
     live = sheet.querySelector(".sheet-live");
     note = sheet.querySelector(".save-note");
