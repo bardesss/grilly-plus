@@ -5,6 +5,7 @@
 ### Changes
 - The firmware is about 200 KB smaller (flash 83% to 72% full), which leaves room for new features, and uses about 5 KB less memory
 - About > Diagnostics shows the free memory, its largest block and the lowest it has been since the grill started. A secure connection (notifications, the update check) needs about 40 KB free with a 17 KB block
+- A grill without MQTT or Opengrill no longer keeps their message buffers: about 24 KB more free memory. With MQTT or Opengrill on, the buffers are set aside once the server is set
 
 ### Fixes
 - A notification and an update check no longer open their secure connections at the same time, and each waits up to 30 seconds for enough free memory instead of failing at once. The serial log shows the free memory before each secure connection
