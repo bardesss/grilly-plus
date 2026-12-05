@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- The Grill page says "Connecting to the grill…" until the first answer, and shows the "Can't reach the grill" bar after one failed try when the grill never answered
 - The red mute bar now says what is alarming ("Brisket is ready. Tap to mute", "2 alarms. Tap to mute") and stays in the top bar on every page, above the offline bar
 - "Saved" and a failed save now show in a line just above the tabs, where you are looking, and a setting that did not save goes back to what the grill has
 - After you hide the alarm popup, a new alarm (another probe or a timer) opens it again. Its buttons now say "Mute alarm" and "Hide"
