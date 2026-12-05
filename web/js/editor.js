@@ -186,6 +186,8 @@ const Editor = (() => {
 
   function setFood(key) {
     foodInputs.forEach((input) => { input.checked = input.value === key; });
+    const name = document.getElementById("editor-food-name");
+    if (name) name.textContent = Food.label(key);
   }
 
   function onFoodChange() {
@@ -523,7 +525,7 @@ const Editor = (() => {
       '    <p class="hint">Starts when the target is reached, so you know when to slice. 0 is off.</p></div>' +
       '  <button type="button" class="link-button" id="editor-save-preset">Save as preset</button>' +
       '  <label class="field"><span>Name</span><input id="editor-name" maxlength="32" autocomplete="off"></label>' +
-      '  <fieldset class="food-picker"><legend>Icon</legend><div class="options"></div></fieldset>' +
+      '  <fieldset class="food-picker"><legend>Icon: <span id="editor-food-name">None</span></legend><div class="options"></div></fieldset>' +
       '</fieldset>' +
       '<div id="editor-chart-box">' +
       '  <div id="editor-chart"></div>' +

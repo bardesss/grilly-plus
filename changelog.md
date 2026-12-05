@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- The icon picker in the probe editor now shows the name of the chosen icon ("Icon: Beef"), and the preset lists in Settings show the same line icons as the cards instead of emoji
 - A finished timer chip now has dark text in dark mode, so it is readable on the light red
 - The small hotspot icon now shows next to "Hotspot" in the header when the grill is not on WiFi
 - Easier to read in sunlight: a disabled main button (Apply, Update) turns grey instead of faded orange, a switch that is off has a dark outline, and input fields have a clearer edge

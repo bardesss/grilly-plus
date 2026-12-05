@@ -44,6 +44,7 @@ test("your own presets come first, and hidden built-in ones are left out", () =>
   assert.ok(!labels.includes("Brisket") && !labels.includes("Salmon, glassy"));
   assert.equal(Presets.byValue("own:0").name, "Pit");
   assert.equal(Presets.optionText(Presets.byValue("own:0"), "celcius", "°C"), "🔥 Pit · 107–121°C");
+  assert.equal(Presets.optionText(Presets.byValue("own:0"), "celcius", "°C", false), "Pit · 107–121°C");
   assert.equal(Presets.shouldRename("Flat", 1), true);
   Presets.set(null);
 });
