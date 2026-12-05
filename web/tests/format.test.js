@@ -208,6 +208,20 @@ test("offlineText says how old the last reading is, as a clock time", () => {
   assert.equal(Format.offlineText(null), "Can't reach the grill");
 });
 
+test("offlineText says the grill is restarting while a restart is expected", () => {
+  const at = new Date(2026, 11, 5, 14, 2).getTime();
+  assert.equal(Format.offlineText(at, true), "The grill is restarting…");
+  assert.equal(Format.offlineText(null, true), "The grill is restarting…");
+  assert.equal(Format.offlineText(at, false), "Can't reach the grill. Last reading 14:02");
+});
+
+test("restartExpected is true until the deadline", () => {
+  assert.equal(Format.restartExpected(0, 1000), false);
+  assert.equal(Format.restartExpected(5000, 1000), true);
+  assert.equal(Format.restartExpected(5000, 5000), false);
+  assert.equal(Format.restartExpected(5000, 9000), false);
+});
+
 test("isOffline needs two failures, or one when there has never been an answer", () => {
   assert.equal(Format.isOffline(0, false), false);
   assert.equal(Format.isOffline(1, false), true);

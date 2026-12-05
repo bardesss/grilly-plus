@@ -151,6 +151,7 @@
     try {
       await Api.upload("/api/update", file, authInput.value, setProgress);
       notice.textContent = "Installing… the grill restarts.";
+      App.expectRestart(120);
       const newVersion = await waitForGrill();
       if (newVersion) {
         notice.textContent = "Updated. The grill now runs " + newVersion + ".";
@@ -235,6 +236,7 @@
     ghNotice.textContent = "";
     try {
       await Api.post("/api/update/install", { version }, 8000, authInput.value);
+      App.expectRestart(150);
       ghNotice.textContent = "Updating to " + version + "… the grill will be back in about a minute";
       const newVersion = await waitForGrill(85);
       if (newVersion === version) {

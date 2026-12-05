@@ -147,6 +147,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 4px 16px calc(112px + env(saf
   margin: 0 16px 10px; padding: 10px 14px; border-radius: 12px;
   background: var(--bad); color: var(--on-bad); font-weight: 600; font-size: 14px;
 }
+.banner.restarting { background: var(--surface-2); color: var(--text); }
 body.offline .live { opacity: .4; }
 /* Offline the big number says "old" instead of its unit, so the state does not rest on the fading alone */
 body.offline .probe-temp .unit { display: none; }

@@ -6,11 +6,14 @@ const App = (() => {
   let current = null;
   let status = null;
   let failures = 0;
+  let restartUntil = 0;                // a restart the user asked for: the bar says restarting, not unreachable
   let lastReadingAt = null;            // when /api/grill last answered, for the offline bar
   let pollTimer = null;
   let polling = false;
   let inBackground = () => false;   // whether to keep polling while the page is hidden
   const BACKGROUND_POLL_MS = 5000;
+
+  function expectRestart(seconds) { restartUntil = Date.now() + seconds * 1000; }
 
   function register(name, view) { views[name] = view; }
   function onStatus(listener) { listeners.push(listener); }
@@ -90,6 +93,7 @@ const App = (() => {
     try {
       status = await Api.get("/api/grill", 3000);
       failures = 0;
+      restartUntil = 0;
       lastReadingAt = Date.now();
       document.body.classList.remove("offline");
       document.getElementById("offline-banner").hidden = true;
@@ -102,7 +106,9 @@ const App = (() => {
       if (Format.isOffline(failures, lastReadingAt !== null)) {
         document.body.classList.add("offline");
         const banner = document.getElementById("offline-banner");
-        const text = Format.offlineText(lastReadingAt);
+        const restarting = Format.restartExpected(restartUntil, Date.now());
+        const text = Format.offlineText(lastReadingAt, restarting);
+        banner.classList.toggle("restarting", restarting);
         if (banner.textContent !== text) banner.textContent = text;   // no repeat announcement per poll
         banner.hidden = false;
       }
@@ -173,5 +179,5 @@ const App = (() => {
     schedule(0);
   }
 
-  return { register, onStatus, getStatus, pollInBackground, message, start };
+  return { register, onStatus, getStatus, pollInBackground, expectRestart, message, start };
 })();
