@@ -13,8 +13,10 @@
 #include "Mqtt.h"
 #include "SharedLock.h"
 
-// Set this to config::json_buffer_size, cant do this dynamically
-char mqtt_json_buffer[6144];
+// Allocated once a broker is set and kept from then on, so a grill without MQTT doesn't pay for it
+// and the heap isn't cut up by freeing and allocating it again. Same size as config::json_buffer_size.
+constexpr size_t MQTT_JSON_BUFFER_SIZE = 6144;
+char* mqtt_json_buffer = nullptr;
 
 void Mqtt::setup(String mqtt_broker, int mqtt_port){
 
@@ -38,7 +40,13 @@ void Mqtt::setup(String mqtt_broker, int mqtt_port){
 
     Mqtt::server_host            = mqtt_broker;
     Mqtt::setServer(Mqtt::server_host.c_str(), mqtt_port);
-    Mqtt::setBufferSize(config::mqtt_buffer_size);
+    if(mqtt_broker != ""){
+        Mqtt::setBufferSize(config::mqtt_buffer_size);   // the client's message buffer, 256 bytes until now
+        if(mqtt_json_buffer == nullptr){
+            mqtt_json_buffer = (char*)malloc(MQTT_JSON_BUFFER_SIZE);
+            if(mqtt_json_buffer == nullptr){ Serial.println("MQTT: not enough memory for the message buffer"); }
+        }
+    }
 
     // Needed because otherwise we'd have to use static members
     // https://blog.mbedded.ninja/programming/languages/c-plus-plus/callbacks/#stdfunction-with-stdbind
@@ -46,21 +54,25 @@ void Mqtt::setup(String mqtt_broker, int mqtt_port){
 }
 
 void Mqtt::publish_grill(){
+    if(mqtt_json_buffer == nullptr){ return; }
     config::json_handler.load_json_status(mqtt_json_buffer);
     Mqtt::publish(Mqtt::pub_topic_grill.c_str(), mqtt_json_buffer);
 }
 
 void Mqtt::publish_probes(){
+    if(mqtt_json_buffer == nullptr){ return; }
     config::json_handler.load_json_probes(mqtt_json_buffer);
     Mqtt::publish(Mqtt::pub_topic_probes.c_str(), mqtt_json_buffer, true);
 }
 
 void Mqtt::publish_settings(){
+    if(mqtt_json_buffer == nullptr){ return; }
     config::json_handler.load_json_settings(mqtt_json_buffer);
     Mqtt::publish(Mqtt::pub_topic_settings.c_str(), mqtt_json_buffer, true);
 }
 
 void Mqtt::publish_discovery(){
+    if(mqtt_json_buffer == nullptr){ return; }
     String topic_prefix, uuid, grill_name, firmware;
     bool enabled, fahrenheit;
     {
@@ -83,7 +95,7 @@ void Mqtt::publish_discovery(){
             continue;
         }
         ha::config_payload(device, i, doc);
-        size_t length = serializeJson(doc, mqtt_json_buffer, sizeof(mqtt_json_buffer));
+        size_t length = serializeJson(doc, mqtt_json_buffer, MQTT_JSON_BUFFER_SIZE);
         Mqtt::publish(topic.c_str(), (const uint8_t*)mqtt_json_buffer, length, true);
     }
 }
@@ -147,7 +159,7 @@ void Mqtt::receive_callback(char* topic, byte* payload, unsigned int length){
         config::alarm_mute = true;
     } else {
         result = {false, "Message is too large"};
-        if(length < sizeof(mqtt_json_buffer)){
+        if(mqtt_json_buffer != nullptr && length < MQTT_JSON_BUFFER_SIZE){
             memcpy(mqtt_json_buffer, payload, length);
             mqtt_json_buffer[length] = '\0';
 
