@@ -400,6 +400,14 @@ details.probe-type[open] summary .icon { transform: rotate(90deg); }
   .settings-column { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 12px; }
 }
 .settings-card .banner { margin: 0 0 12px; }
+.update-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 4px 16px; background: var(--surface); border-radius: var(--radius); font-weight: 600; }
+.update-line[hidden] { display: none; }
+.update-line .link-button { font-weight: 600; }
+.settings-fold > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+.settings-fold > summary::-webkit-details-marker { display: none; }
+.settings-fold > summary .card-title { flex: 1; margin: 0; }
+.settings-fold[open] > summary { margin-bottom: 4px; }
+.settings-fold[open] > summary .settings-group-chevron { transform: rotate(90deg); }
 .card-title {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px;
   font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted);

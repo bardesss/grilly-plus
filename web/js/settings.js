@@ -77,16 +77,27 @@ const Settings = (() => {
   const savers = [];
   let settings = null;
   let loadError;
+  let updateLine;
+  let updatesCard;
+  let updateVersion = "";   // from the grill status, which the poll keeps current
 
   // Card ids per desktop column, and the single-column order on phones
   const LAYOUT = [["grill", "alarms", "notify", "display", "updates"], ["presets", "network", "browser", "mqtt", "opengrill"]];
   const PHONE_ORDER = ["grill", "alarms", "presets", "notify", "browser", "display", "network", "mqtt", "opengrill", "updates"];
+  const FOLDED = ["network", "mqtt", "opengrill", "browser"];   // fold shut on every visit, to keep the page short
   const footers = {};       // card id -> { build(), fill(settings) }, below the card's fields
 
   // card: { id, build(), fill(settings) }, id as used in LAYOUT
   function addCard(card) { extraCards.push(card); }
   function addFooter(id, footer) { footers[id] = footer; }
   function current() { return settings; }
+  function renderUpdateLine() {
+    if (!updateLine) return;
+    const text = Format.settingsUpdateLine(updateVersion);
+    updateLine.hidden = !text;
+    updateLine.querySelector("span").textContent = text;
+  }
+  function setUpdate(version) { updateVersion = version || ""; renderUpdateLine(); }
 
   function fill(newSettings) {
     settings = newSettings;
@@ -289,6 +300,18 @@ const Settings = (() => {
     return card;
   }
 
+  // A card that folds shut: its title is the summary, the rest of the card the body
+  function fold(card) {
+    const details = document.createElement("details");
+    details.className = card.className + " settings-fold";
+    const summary = document.createElement("summary");
+    summary.append(card.children[0]);
+    summary.insertAdjacentHTML("beforeend", '<svg class="icon settings-group-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>');
+    details.append(summary);
+    [...card.children].forEach((child) => details.append(child));
+    return details;
+  }
+
   async function show() {
     try {
       fill(await Api.get("/api/settings", 5000));
@@ -305,13 +328,21 @@ const Settings = (() => {
 
   function mount(el) {
     el.innerHTML = '<h1 class="view-title">Settings</h1><p class="banner" hidden></p>' +
+      '<p class="update-line" hidden><span></span><button type="button" class="link-button">Show</button></p>' +
       '<div class="settings-grid"><div class="settings-column"></div><div class="settings-column"></div></div>';
     loadError = el.querySelector(".banner");
+    updateLine = el.querySelector(".update-line");
+    updateLine.querySelector("button").addEventListener("click", () => {
+      if (updatesCard) updatesCard.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
     const grid = el.querySelector(".settings-grid");
     const columns = grid.querySelectorAll(".settings-column");
     const cards = {};
     CARDS.forEach((def) => { cards[def.id] = buildCard(def); });
     extraCards.forEach((card) => { cards[card.id] = card.build(); });
+    FOLDED.forEach((id) => { if (cards[id]) cards[id] = fold(cards[id]); });
+    updatesCard = cards.updates;
+    renderUpdateLine();
     // Two fixed columns on wide screens, so a tall card doesn't leave a gap next to it. On phones the
     // columns dissolve and the cards follow PHONE_ORDER.
     LAYOUT.forEach((ids, index) => ids.forEach((id) => {
@@ -323,5 +354,5 @@ const Settings = (() => {
 
   App.register("settings", { mount, show, hide });
 
-  return { addCard, addFooter, fill, current };
+  return { addCard, addFooter, fill, current, setUpdate };
 })();
