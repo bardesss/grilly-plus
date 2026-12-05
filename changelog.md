@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- The small hotspot icon now shows next to "Hotspot" in the header when the grill is not on WiFi
 - Easier to read in sunlight: a disabled main button (Apply, Update) turns grey instead of faded orange, a switch that is off has a dark outline, and input fields have a clearer edge
 - Settings: Lid open pause, Early warning, Cucaracha tune, Screen off after, Backlight off after and Opengrill now say in a line what they do. Volume and Brightness show "of 5", and the beep rows are dimmed while Beeps is off
 - The bottom tab bar on phones is solid instead of see-through, so Settings switches and labels no longer show through it
