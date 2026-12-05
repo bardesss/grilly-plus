@@ -7,6 +7,7 @@
 - After you hide the alarm popup, a new alarm (another probe or a timer) opens it again. Its buttons now say "Mute alarm" and "Hide"
 - The probe editor opens with that probe's name, icon and alarm right away instead of the last probe's, looks greyed out until its settings have loaded, and says so with a "Try again" button when they could not be loaded
 - When the grill stops answering, the "Can't reach the grill" bar stays at the top of the screen and says when the last reading came in, it shows up sooner, and the temperatures say "old" instead of °C or °F
+- The probe editor starts with the alarm, food and target, so you can set a target without scrolling; name, icon, graph and probe type come after. The title, "Saved" and the close button stay at the top while you scroll
 
 ## 2026-12-05
 More free memory for notifications and the update check, a firmware about 200 KB smaller, and the free memory on the About page. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.

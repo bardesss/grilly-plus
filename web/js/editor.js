@@ -8,7 +8,7 @@ const Editor = (() => {
     custom: "Custom",
   };
 
-  let backdrop, sheet, form, title, live, note, nameInput, modeInputs, loadError, loadErrorText, typeDetails;
+  let backdrop, sheet, forms, title, live, note, nameInput, modeInputs, loadError, loadErrorText, typeDetails;
   let targetGroup, targetLabel, minGroup, targetStepper, minStepper, restGroup, restStepper, stepsGroup, stepRows;
   let presetGroup, presetSelect, presetKey = null, savePresetButton, savePresetTimer = null;
   let typeSelect, typeName, customBox, offsetStepper;
@@ -232,7 +232,7 @@ const Editor = (() => {
     if (!typing(nameInput)) nameInput.value = probe.name;
     if (!editing(foodGroup)) setFood(probe.type_icon || "");
     const current = Format.alarmMode(probe);
-    if (!editing(form.querySelector(".segmented"))) {
+    if (!editing(forms[0].querySelector(".segmented"))) {
       modeInputs.forEach((input) => { input.checked = input.value === current; });
     }
     if (!editing(targetStepper.input.parentElement.parentElement)) {
@@ -262,7 +262,7 @@ const Editor = (() => {
     if (!editing(offsetStepper.input.parentElement.parentElement)) {
       offsetStepper.set(probe.offset_celcius || 0);
     }
-    form.disabled = false;
+    forms.forEach((f) => { f.disabled = false; });
   }
 
   function updateLive(status) {
@@ -407,7 +407,7 @@ const Editor = (() => {
     Presets.load();     // presets of your own may have changed on another phone
     title.textContent = "Probe " + id;
     Controls.showNote(note, "idle");
-    form.disabled = true;
+    forms.forEach((f) => { f.disabled = true; });
     typeDetails.open = false;   // its offset and references are the last probe's until the load
     fill(Format.editorPreview(App.getStatus(), id), true);
     updateLive(App.getStatus());
@@ -485,18 +485,9 @@ const Editor = (() => {
       '  <button type="button" class="icon-button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>' +
       '</div>' +
       '<p class="sheet-live live"></p>' +
-      '<div id="editor-chart-box">' +
-      '  <div id="editor-chart"></div>' +
-      '  <fieldset class="segmented chart-range"><legend class="visually-hidden">Graph</legend><div class="options">' +
-      '    <label><input type="radio" name="editor-range" value="recent"><span>30 min</span></label>' +
-      '    <label><input type="radio" name="editor-range" value="cook"><span>Whole cook</span></label>' +
-      '  </div></fieldset>' +
-      '</div>' +
       '<div class="editor-load-error" role="alert" hidden><p></p>' +
       '  <button type="button" class="button">Try again</button></div>' +
       '<fieldset class="editor-form">' +
-      '  <label class="field"><span>Name</span><input id="editor-name" maxlength="32" autocomplete="off"></label>' +
-      '  <fieldset class="food-picker"><legend>Icon</legend><div class="options"></div></fieldset>' +
       '  <fieldset class="segmented"><legend>Alarm</legend><div class="options">' +
       '    <label><input type="radio" name="editor-mode" value="off"><span>Off</span></label>' +
       '    <label><input type="radio" name="editor-mode" value="target"><span>Target</span></label>' +
@@ -504,12 +495,23 @@ const Editor = (() => {
       '  </div></fieldset>' +
       '  <label class="field" id="editor-preset-group"><span>Food</span><select id="editor-preset">' +
       '    <option value="">Pick a food to set the target</option></select></label>' +
-      '  <button type="button" class="link-button" id="editor-save-preset">Save as preset</button>' +
       '  <div class="field" id="editor-min-group"><span class="field-label">Minimum temperature</span><div id="editor-min"></div></div>' +
       '  <div class="field" id="editor-target-group"><span class="field-label" id="editor-target-label"></span><div id="editor-target"></div></div>' +
       '  <div class="field" id="editor-steps-group"><span class="field-label">Steps</span><div id="editor-steps"></div></div>' +
       '  <div class="field" id="editor-rest-group"><span class="field-label">Rest timer</span><div id="editor-rest"></div>' +
       '    <p class="hint">Starts when the target is reached, so you know when to slice. 0 is off.</p></div>' +
+      '  <button type="button" class="link-button" id="editor-save-preset">Save as preset</button>' +
+      '  <label class="field"><span>Name</span><input id="editor-name" maxlength="32" autocomplete="off"></label>' +
+      '  <fieldset class="food-picker"><legend>Icon</legend><div class="options"></div></fieldset>' +
+      '</fieldset>' +
+      '<div id="editor-chart-box">' +
+      '  <div id="editor-chart"></div>' +
+      '  <fieldset class="segmented chart-range"><legend class="visually-hidden">Graph</legend><div class="options">' +
+      '    <label><input type="radio" name="editor-range" value="recent"><span>30 min</span></label>' +
+      '    <label><input type="radio" name="editor-range" value="cook"><span>Whole cook</span></label>' +
+      '  </div></fieldset>' +
+      '</div>' +
+      '<fieldset class="editor-form">' +
       '  <details class="probe-type"><summary><span>Probe type</span><span class="summary-value"><span id="editor-type-name"></span> <svg class="icon"><use href="#i-chevron"/></svg></span></summary>' +
       '    <label class="field"><span>Type</span><select id="editor-type"></select></label>' +
       '    <div id="editor-custom">' +
@@ -528,7 +530,7 @@ const Editor = (() => {
       '<span class="visually-hidden" id="editor-clear-note" aria-live="polite"></span>';
     document.body.append(backdrop, sheet);
 
-    form = sheet.querySelector(".editor-form");
+    forms = sheet.querySelectorAll(".editor-form");   // two parts, the graph sits between them
     loadError = sheet.querySelector(".editor-load-error");
     loadErrorText = loadError.querySelector("p");
     loadError.querySelector("button").addEventListener("click", () => { if (probeId !== null) load(probeId); });
