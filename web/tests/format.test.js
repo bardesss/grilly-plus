@@ -208,6 +208,13 @@ test("offlineText says how old the last reading is, as a clock time", () => {
   assert.equal(Format.offlineText(null), "Can't reach the grill");
 });
 
+test("isOffline needs two failures, or one when there has never been an answer", () => {
+  assert.equal(Format.isOffline(0, false), false);
+  assert.equal(Format.isOffline(1, false), true);
+  assert.equal(Format.isOffline(1, true), false);
+  assert.equal(Format.isOffline(2, true), true);
+});
+
 test("alarmMessages lists probes and finished timers, muteText sums them up", () => {
   const status = {
     temperature_unit: "celcius",

@@ -5,7 +5,7 @@
 
   let list;
   let emptyLine;
-  let noProbes;
+  let noProbes, connecting;
   const cards = {};   // probe_id -> card element
 
   function createCard(id) {
@@ -135,6 +135,7 @@
   }
 
   function render(status) {
+    connecting.hidden = true;
     const connected = status.probes.filter((probe) => probe.connected);
     const empty = status.probes.filter((probe) => !probe.connected).map((probe) => probe.probe_id);
 
@@ -160,6 +161,7 @@
 
   function mount(el) {
     el.innerHTML =
+      '<p class="connecting">Connecting to the grill…</p>' +
       '<div class="timer-row"></div>' +
       '<div class="probe-list"></div>' +
       '<p class="empty-sockets"></p>' +
@@ -167,6 +169,7 @@
     list = el.querySelector(".probe-list");
     emptyLine = el.querySelector(".empty-sockets");
     noProbes = el.querySelector(".no-probes");
+    connecting = el.querySelector(".connecting");
     if (typeof Timers !== "undefined") Timers.mount(el.querySelector(".timer-row"));
     App.onStatus(render);
     Trend.onChange(() => { const status = App.getStatus(); if (status) render(status); });

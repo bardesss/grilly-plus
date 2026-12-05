@@ -133,6 +133,11 @@ const Format = (() => {
     return "Can't reach the grill" + (lastReadingMs ? ". Last reading " + clock(lastReadingMs) : "");
   }
 
+  // One lost poll is normal on weak WiFi, so two in a row; but with nothing on screen yet, one is enough
+  function isOffline(failures, answeredBefore) {
+    return failures >= (answeredBefore ? 2 : 1);
+  }
+
   // What goes where the time to target is shown: "In the stall", "ready in ~1h 20m" or ""
   function progressNote(probe) {
     if (probe.stalled) return "In the stall";
@@ -265,7 +270,7 @@ const Format = (() => {
     return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   }
 
-  return { readyAt, offlineText, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
+  return { readyAt, offlineText, isOffline, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
            offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 

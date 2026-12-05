@@ -272,6 +272,8 @@ body.offline .probe-temp::after { content: "old"; font-size: 16px; font-weight: 
 .chart .graph-empty { height: 140px; margin-top: 0; }
 
 .empty-sockets { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.connecting { margin: 32px 0; text-align: center; color: var(--muted); }
+.connecting[hidden] { display: none; }
 .no-probes { padding: 32px 16px; text-align: center; color: var(--muted); }
 
 /* Probe editor: bottom sheet on phones, side panel on wide screens */
