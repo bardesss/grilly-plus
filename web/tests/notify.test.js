@@ -43,3 +43,9 @@ test("a refused webhook says the status without repeating the name", () => {
   const lines = NotifyCard.describe({ webhook: { set_up: true, last: sent({ ok: false, test: true, error: "The webhook answered 404" }) } });
   assert.deepEqual(lines, [{ text: "Webhook: test failed, answered 404", error: true }]);
 });
+
+test("disabledReason explains the disabled Send test button only when no service is set up", () => {
+  assert.equal(NotifyCard.disabledReason({}), "Set up a service first");
+  assert.equal(NotifyCard.disabledReason(null), "Set up a service first");
+  assert.equal(NotifyCard.disabledReason({ ntfy_url_set: true }), "");
+});

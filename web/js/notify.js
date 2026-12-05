@@ -4,7 +4,7 @@ const NotifyCard = (() => {
   const WAIT_MS = 120000;   // the grill retries a failed message on every service, give it time
   const SERVICES = [["telegram", "Telegram"], ["ntfy", "ntfy"], ["pushover", "Pushover"], ["webhook", "Webhook"]];
 
-  let button, status;
+  let button, status, reason;
   let settings = null;
   let testing = false;
 
@@ -81,11 +81,14 @@ const NotifyCard = (() => {
     }
   }
 
+  function disabledReason(s) { return anySetUp(s) ? "" : "Set up a service first"; }
+
   function build() {
     const footer = document.createElement("div");
     footer.className = "notify-footer";
-    footer.innerHTML = '<button type="button" class="button">Send test</button><div class="notify-status" role="status" hidden></div>';
+    footer.innerHTML = '<button type="button" class="button">Send test</button><p class="hint notify-reason" hidden></p><div class="notify-status" role="status" hidden></div>';
     button = footer.querySelector("button");
+    reason = footer.querySelector(".notify-reason");
     status = footer.querySelector(".notify-status");
     button.addEventListener("click", sendTest);
     return footer;
@@ -95,12 +98,13 @@ const NotifyCard = (() => {
     settings = newSettings;
     if (!button) return;
     if (!testing) button.disabled = !anySetUp(settings);
-    button.title = anySetUp(settings) ? "" : "Set up a service first";
+    reason.textContent = disabledReason(settings);
+    reason.hidden = !reason.textContent;
     refresh();
   }
 
   if (typeof Settings !== "undefined") Settings.addFooter("notify", { build, fill });
-  return { anySetUp, describe, testFinished };
+  return { anySetUp, disabledReason, describe, testFinished };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = NotifyCard;
