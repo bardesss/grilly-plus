@@ -68,7 +68,7 @@ struct InstallJob {
     uint32_t size = 0;
 };
 InstallJob    job;
-String        install_error;
+String        task_error;              // written by the install task only, read after install_done
 volatile bool install_done = false;
 
 String current_version(){
@@ -306,7 +306,7 @@ void run_install(){
     } else {
         error = download();
     }
-    install_error = error;
+    task_error = error;
 }
 
 void install_task(void* pvParameters){
@@ -484,32 +484,40 @@ void run_update_mode_if_requested(){
     power.setScreenBrightness(1);   // dimmed, the download takes a while on battery
     display.draw_update(job.version.c_str(), -1, "Connecting");
 
+    String error;
     // In a task: TLS needs more stack than setup() has
     if(xTaskCreatePinnedToCore(install_task, "Update", TASK_STACK_SIZE, NULL, 1, NULL, 1) != pdPASS){
-        install_error = "Not enough memory to update";
+        error = "Not enough memory to update";
     } else {
         uint32_t wait_start = millis();
         while(!install_done){
             if(millis() - wait_start >= INSTALL_DEADLINE_MS){
                 // The install task is left alone: stopping it inside Update.write is unsafe, and the
                 // new slot is only activated by Update.end(true)
-                install_error = "The update took too long";
+                error = "The update took too long";
                 break;
             }
             delay(100);
         }
+        if(install_done){ error = task_error; }
     }
 
-    if(install_error == ""){
+    if(error == ""){
         Serial.printf("Update mode: %s installed, restarting\n", job.version.c_str());
         config::settings_storage.remove("upd_err");
         display.draw_update(job.version.c_str(), 100, "Restarting");
         delay(1500);
     } else {
-        Serial.printf("Update mode failed: %s\n", install_error.c_str());
-        config::settings_storage.putString("upd_err", install_error);
-        display.draw_update(job.version.c_str(), -1, install_error.c_str());   // wrapped over 3 lines
+        Serial.printf("Update mode failed: %s\n", error.c_str());
+        config::settings_storage.putString("upd_err", error);
+        display.draw_update(job.version.c_str(), -1, error.c_str());   // wrapped over 3 lines
         delay(4000);
+        // A late install may have finished during the failure screen. Update.end(true) already made the
+        // new firmware the one to boot, so don't leave "took too long" behind for it.
+        if(install_done && task_error == ""){
+            Serial.printf("Update mode: %s installed late, restarting\n", job.version.c_str());
+            config::settings_storage.remove("upd_err");
+        }
     }
     ESP.restart();
 }
