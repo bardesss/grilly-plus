@@ -16,7 +16,7 @@ const Trend = (() => {
   let started = false;
   let lastLoadAt = -Infinity;      // Date.now() of the last load(), for the reconnect debounce
   let reloadTimer = null;          // pending debounced reload, at most one at a time
-  let retryScheduled = false;      // a failed load's single retry is already queued
+  let retryTimer = null;           // a failed load's single retry, cancelled when a later load succeeds
 
   function bump(id) { versions[id] = (versions[id] || 0) + 1; }
   function version(id) { return versions[id] || 0; }
@@ -43,16 +43,20 @@ const Trend = (() => {
   // Keeps the newest half untouched and drops every other point of the older half, in place, so a
   // long cook stays fully in view at a lower resolution for its older data instead of growing forever.
   // A point that borders a gap (null reading) survives even at an odd index, so gaps aren't smoothed
-  // away by thinning.
+  // away by thinning. When gaps are so frequent that this drops less than a quarter of the older half
+  // (a probe that keeps dropping off), that half is halved plainly, or the series would keep growing.
   function thin(points, max) {
     if (points.length <= max) return;
     const half = Math.ceil(points.length / 2);
-    const older = points.slice(0, half).filter((point, i, arr) => {
+    let older = points.slice(0, half).filter((point, i, arr) => {
       if (i % 2 === 0) return true;
       const prev = arr[i - 1];
       const next = arr[i + 1];
       return point.c === null || (prev && prev.c === null) || (next && next.c === null);
     });
+    if (older.length > half - Math.floor(half / 4)) {
+      older = points.slice(0, half).filter((point, i) => i % 2 === 0);
+    }
     points.splice(0, points.length, ...older, ...points.slice(half));
   }
 
@@ -138,14 +142,14 @@ const Trend = (() => {
         stepMs[probe.probe_id] = probe.coarse.interval * 1000;
       }
       touched.forEach(bump);
-      retryScheduled = false;
+      clearTimeout(retryTimer);
+      retryTimer = null;
       listeners.forEach((listener) => listener());
     } catch (error) {
       // Keep what we have, the next reconnect or page show loads again; also queue one retry so a
       // single dropped request doesn't leave the graphs stale until the next status change.
-      if (!isRetry && !retryScheduled) {
-        retryScheduled = true;
-        setTimeout(() => { retryScheduled = false; load(true); }, RETRY_AFTER_MS);
+      if (!isRetry && !retryTimer) {
+        retryTimer = setTimeout(() => { retryTimer = null; load(true); }, RETRY_AFTER_MS);
       }
     } finally {
       loading = false;

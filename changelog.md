@@ -5,6 +5,9 @@
 ### Fixes
 - A notification and an update check no longer open their secure connections at the same time, and each waits up to 30 seconds for enough free memory instead of failing at once. The serial log shows the free memory before each secure connection
 - An update that finishes just after the 5 minute limit is no longer reported as "The update took too long" on the next start; the grill already boots the new firmware
+- "Last 30 min" on a probe's graph no longer stays empty after you switch to another probe or clear the history while it was still loading
+- The graph of a probe that keeps dropping off no longer grows past its 12 hour limit, which made the app slower over a long cook
+- One failed graph load no longer leads to an extra load 5 seconds later when the next one already worked
 
 ## 2026-12-03
 Fixes for a cook that carries on after a restart, and an honest message when the grill runs out of memory while it sends. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
