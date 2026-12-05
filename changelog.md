@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- "Send test" in Notifications now says "Set up a service first" under the button while it is greyed out, instead of only in a tooltip
 - Both firmware buttons in Settings are now called "Install", the fold-outs (Static IP, Hotspot address, Built-in presets) have a chevron like the other fold-outs, and the Network "Remove saved password" option says it takes effect when you tap Apply
 - The icon picker in the probe editor now shows the name of the chosen icon ("Icon: Beef"), and the preset lists in Settings show the same line icons as the cards instead of emoji
 - A finished timer chip now has dark text in dark mode, so it is readable on the light red
