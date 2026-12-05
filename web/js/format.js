@@ -94,6 +94,11 @@ const Format = (() => {
     return probe.minimum_temperature > 0 ? "range" : "target";
   }
 
+  // Where a new range starts when none is saved: a band under the target, 10 degrees C or 18 F
+  function rangeStart(target, unit) {
+    return Math.max(1, Math.round(target - (unit === "fahrenheit" ? 18 : 10)));
+  }
+
   function probeStatus(probe) {
     const t = probe.temperature;
     const target = probe.target_temperature;
@@ -277,7 +282,7 @@ const Format = (() => {
   }
 
   return { readyAt, offlineText, isOffline, restartExpected, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
-           offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
+           offReasonText, resumeText, alarmMode, rangeStart, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = Format;
