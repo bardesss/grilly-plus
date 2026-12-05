@@ -466,12 +466,18 @@ const Editor = (() => {
     }
   }
 
+  // The page behind the sheet can't be reached while it is open, not even by swiping with a screen reader
+  function setBackgroundInert(on) {
+    document.querySelectorAll("main, header").forEach((el) => { el.inert = on; });
+  }
+
   function show() {
     clearTimeout(closeTimer);
     backdrop.hidden = false;
     sheet.hidden = false;
     sheet.getBoundingClientRect();   // apply the hidden state first so the slide-in animates
     document.body.classList.add("sheet-open");
+    setBackgroundInert(true);
     sheet.querySelector("[data-close]").focus();
   }
 
@@ -481,6 +487,7 @@ const Editor = (() => {
     probeId = null;
     resetClear();
     document.body.classList.remove("sheet-open");
+    setBackgroundInert(false);
     closeTimer = setTimeout(() => { backdrop.hidden = true; sheet.hidden = true; }, 260);
     if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
     else document.getElementById("view-grill").focus();   // the card was redrawn, e.g. the probe was unplugged
@@ -513,7 +520,7 @@ const Editor = (() => {
       '<div class="sheet-grab" aria-hidden="true"></div>' +
       '<div class="sheet-head">' +
       '  <h2 id="editor-title"></h2><span class="save-note" role="status"></span>' +
-      '  <button type="button" class="icon-button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>' +
+      '  <button type="button" class="icon-button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>' +
       '</div>' +
       '<p class="sheet-live live"></p>' +
       '<div class="editor-load-error" role="alert" hidden><p></p>' +
@@ -542,7 +549,7 @@ const Editor = (() => {
       '  </div></fieldset>' +
       '</div>' +
       '<fieldset class="editor-form">' +
-      '  <details class="probe-type"><summary><span>Probe type</span><span class="summary-value"><span id="editor-type-name"></span> <svg class="icon"><use href="#i-chevron"/></svg></span></summary>' +
+      '  <details class="probe-type"><summary><span>Probe type</span><span class="summary-value"><span id="editor-type-name"></span> <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></summary>' +
       '    <label class="field"><span>Type</span><select id="editor-type"></select></label>' +
       '    <div id="editor-custom">' +
       '      <label class="field"><span>Reference resistance (kOhm)</span><input type="number" inputmode="numeric" data-ref="reference_kohm"></label>' +

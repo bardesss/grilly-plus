@@ -48,7 +48,7 @@ const Timers = (() => {
     el.dataset.id = String(timer.id);
     el.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg>' +
       '<span class="timer-name"></span><span class="timer-left"></span>' +
-      '<button type="button" class="timer-stop" aria-label="Stop timer"><svg class="icon"><use href="#i-close"/></svg></button>';
+      '<button type="button" class="timer-stop" aria-label="Stop timer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>';
     el.querySelector(".timer-name").textContent = timer.name;
     el.querySelector(".timer-stop").setAttribute("aria-label", "Stop " + timer.name);
     const button = el.querySelector(".timer-stop");

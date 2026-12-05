@@ -77,3 +77,10 @@ test("showNote also reports Saved and errors to the message line", () => {
   assert.deepEqual(reported, [["Saved", "saved"], ["Not saved: Could not deserialize json", "error"]]);
   Controls.onNote(null);
 });
+
+test("the show/hide button names the field it belongs to", () => {
+  assert.equal(Controls.revealLabel(false, "topic URL"), "Show topic URL");
+  assert.equal(Controls.revealLabel(true, "topic URL"), "Hide topic URL");
+  assert.equal(Controls.revealLabel(false, ""), "Show password");
+  assert.equal(Controls.revealLabel(true), "Hide password");
+});

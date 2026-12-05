@@ -88,7 +88,7 @@ const StepRows = (() => {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "icon-button";
-      remove.innerHTML = '<svg class="icon"><use href="#i-close"/></svg>';
+      remove.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>';
       remove.addEventListener("click", () => {
         const index = list.indexOf(step);
         if (index >= 0) { list.splice(index, 1); changed(); }

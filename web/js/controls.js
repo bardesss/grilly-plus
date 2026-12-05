@@ -11,9 +11,9 @@ const Controls = (() => {
   function stepper(el, { min = 0, max = 100, step = 1, label, suffix = "", onChange }) {
     el.classList.add("stepper");
     el.innerHTML =
-      '<button type="button" class="step-btn" data-dir="-1"><svg class="icon"><use href="#i-minus"/></svg></button>' +
+      '<button type="button" class="step-btn" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>' +
       '<span class="step-value"><input type="number" inputmode="numeric"><span class="step-suffix"></span></span>' +
-      '<button type="button" class="step-btn" data-dir="1"><svg class="icon"><use href="#i-plus"/></svg></button>';
+      '<button type="button" class="step-btn" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>';
 
     const input = el.querySelector("input");
     const suffixEl = el.querySelector(".step-suffix");
@@ -141,7 +141,12 @@ const Controls = (() => {
     return el.contains(document.activeElement);
   }
 
-  // Adds a show/hide button to every password field under root
+  // "Show topic URL" / "Hide topic URL"; the word is what the field holds, "password" when unknown
+  function revealLabel(show, what) {
+    return (show ? "Hide " : "Show ") + (what || "password");
+  }
+
+  // Adds a show/hide button to every password field under root; data-secret on the input names it
   function addPasswordToggles(root) {
     root.querySelectorAll('input[type="password"]').forEach((input) => {
       const wrap = document.createElement("span");
@@ -152,22 +157,23 @@ const Controls = (() => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "reveal-button";
-      button.innerHTML = '<svg class="icon"><use href="#i-eye"/></svg>';
-      button.setAttribute("aria-label", "Show password");
+      button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>';
+      const what = input.getAttribute("data-secret");
+      button.setAttribute("aria-label", revealLabel(false, what));
       button.setAttribute("aria-pressed", "false");
       button.addEventListener("click", (event) => {
         event.preventDefault();   // the field sits inside a label, don't let the click reach it
         const show = input.type === "password";
         input.type = show ? "text" : "password";
         button.setAttribute("aria-pressed", String(show));
-        button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        button.setAttribute("aria-label", revealLabel(show, what));
         button.querySelector("use").setAttribute("href", show ? "#i-eye-off" : "#i-eye");
       });
       wrap.append(button);
     });
   }
 
-  return { stepper, showNote, onNote, messageLine, isEditing, addPasswordToggles, roundToStep };
+  return { stepper, showNote, onNote, messageLine, isEditing, addPasswordToggles, revealLabel, roundToStep };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = Controls;

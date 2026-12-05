@@ -38,7 +38,7 @@ const Settings = (() => {
         hint: "Send your bot a message first. @userinfobot tells you your chat ID." },
       ] },
       { type: "group", label: "ntfy", ready: (s) => s.ntfy_url_set, started: (s) => s.ntfy_url_set || s.ntfy_token_set, fields: [
-      { key: "ntfy_url", label: "Topic URL", type: "password", saved: "topic URL", newPlaceholder: "https://ntfy.sh/your-topic",
+      { key: "ntfy_url", label: "Topic URL", type: "password", url: true, saved: "topic URL", newPlaceholder: "https://ntfy.sh/your-topic",
         hint: "Pick a hard-to-guess topic and subscribe to it in the ntfy app. Your own ntfy server works too." },
       { key: "ntfy_token", label: "Access token", type: "password", saved: "token",
         hint: "Only for a protected topic or your own server." },
@@ -51,7 +51,7 @@ const Settings = (() => {
         hint: "Create an application on pushover.net and paste its API token." },
       ] },
       { type: "group", label: "Webhook", ready: (s) => s.webhook_url_set, started: (s) => s.webhook_url_set, fields: [
-      { key: "webhook_url", label: "URL", type: "password", saved: "URL", newPlaceholder: "https://…/api/webhook/grill",
+      { key: "webhook_url", label: "URL", type: "password", url: true, saved: "webhook URL", newPlaceholder: "https://…/api/webhook/grill",
         hint: "Gets a JSON POST for every notification, for Home Assistant, Node-RED and the like." },
       ] },
       { type: "heading", label: "Notify me when" },
@@ -222,7 +222,8 @@ const Settings = (() => {
     if (field.type === "password") {
       const input = document.createElement("input");
       input.type = "password";
-      input.autocomplete = "new-password";
+      input.autocomplete = field.url ? "off" : "new-password";
+      input.setAttribute("data-secret", field.saved || "password");
       input.addEventListener("change", () => {
         if (input.value !== "") send(input.value, { immediate: true });
       });
