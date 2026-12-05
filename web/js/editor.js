@@ -532,7 +532,7 @@ const Editor = (() => {
       '    <label><input type="radio" name="editor-mode" value="range"><span>Range</span></label>' +
       '  </div></fieldset>' +
       '  <label class="field" id="editor-preset-group"><span>Preset</span><select id="editor-preset">' +
-      '    <option value="">Pick a food to set the target</option></select></label>' +
+      '    <option value="">Pick a preset to set the target</option></select></label>' +
       '  <div class="field" id="editor-min-group"><span class="field-label">Minimum temperature</span><div id="editor-min"></div></div>' +
       '  <div class="field" id="editor-target-group"><span class="field-label" id="editor-target-label"></span><div id="editor-target"></div></div>' +
       '  <div class="field" id="editor-steps-group"><span class="field-label">Steps</span><div id="editor-steps"></div></div>' +
