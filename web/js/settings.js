@@ -8,22 +8,26 @@ const Settings = (() => {
     ] },
     { id: "alarms", title: "Alarms", fields: [
       { key: "beep_enabled", label: "Beeps", type: "toggle" },
-      { key: "beep_volume", label: "Volume", type: "stepper", min: 0, max: 5 },
-      { key: "beep_on_ready", label: "Beep when ready", type: "toggle" },
-      { key: "beep_outside_target", label: "Beep outside range", type: "toggle" },
-      { key: "beep_degrees_before", label: "Early warning", type: "stepper", min: 0, max: 100,
-        suffix: (v) => (v === 0 ? "off" : "° before") },
-      { key: "beep_at_step", label: "Beep at a step", type: "toggle" },
+      { key: "beep_volume", label: "Volume", type: "stepper", min: 0, max: 5, dim: true,
+        suffix: (v) => (v === 0 ? "mute" : "of 5") },
+      { key: "beep_on_ready", label: "Beep when ready", type: "toggle", dim: true },
+      { key: "beep_outside_target", label: "Beep outside range", type: "toggle", dim: true },
+      { key: "beep_degrees_before", label: "Early warning", type: "stepper", min: 0, max: 100, dim: true,
+        suffix: (v) => (v === 0 ? "off" : "° before"),
+        hint: "Target mode: beep this many degrees before the target, and send the almost ready notification." },
+      { key: "beep_at_step", label: "Beep at a step", type: "toggle", dim: true },
       { key: "lid_pause_minutes", label: "Lid open pause", type: "stepper", min: 0, max: 30,
-        suffix: (v) => (v === 0 ? "off" : "min") },
-      { key: "cucaracha_enabled", label: "Cucaracha tune", type: "toggle" },
+        suffix: (v) => (v === 0 ? "off" : "min"),
+        hint: "Range mode: no too-cold alarm for this long after the temperature drops suddenly, like when the lid is opened." },
+      { key: "cucaracha_enabled", label: "Cucaracha tune", type: "toggle", dim: true,
+        hint: "Plays La Cucaracha instead of the normal alarm beep." },
     ] },
     { id: "display", title: "Display", fields: [
-      { key: "backlight_brightness", label: "Brightness", type: "stepper", min: 0, max: 5, suffix: (v) => (v === 0 ? "off" : "") },
+      { key: "backlight_brightness", label: "Brightness", type: "stepper", min: 0, max: 5, suffix: (v) => (v === 0 ? "off" : "of 5") },
       { key: "screen_timeout_minutes", label: "Screen off after", type: "stepper", min: 0, max: 10000,
-        suffix: (v) => (v === 0 ? "never" : "min") },
+        suffix: (v) => (v === 0 ? "never" : "min"), hint: "The grill's screen goes blank." },
       { key: "backlight_timeout_minutes", label: "Backlight off after", type: "stepper", min: 0, max: 10000,
-        suffix: (v) => (v === 0 ? "never" : "min") },
+        suffix: (v) => (v === 0 ? "never" : "min"), hint: "The light goes out, the screen stays on." },
     ] },
     { id: "notify", title: "Notifications", fields: [
       { type: "group", label: "Telegram", ready: (s) => s.telegram_token_set && !!s.telegram_chat_id,
@@ -68,13 +72,15 @@ const Settings = (() => {
       { key: "mqtt_ha_discovery", label: "Home Assistant discovery", type: "toggle" },
     ] },
     { id: "opengrill", title: "Opengrill", fields: [
-      { key: "opengrill_server", label: "Server", type: "text", placeholder: "Not used when empty" },
+      { key: "opengrill_server", label: "Server", type: "text", placeholder: "Not used when empty",
+        hint: "Address of the upcoming Opengrill server by Epiecs. It is not public yet, so leave this empty." },
     ] },
   ];
 
   const controls = [];      // { set(settings), saver } for every auto-saved field
   const extraCards = [];    // cards added by other scripts
   const savers = [];
+  const dimmable = [];      // setting rows that only matter while Beeps is on
   let settings = null;
   let loadError;
   let updateLine;
@@ -127,7 +133,14 @@ const Settings = (() => {
       text.htmlFor = control.id;
     }
     wrapper.append(text, control);
+    if (field.hint) addHint(wrapper, field.hint);   // wraps onto its own line under the label and control
+    if (field.dim) dimmable.push(wrapper);
     return wrapper;
+  }
+
+  // The beep rows do nothing while Beeps is off, so they are dimmed (they stay usable)
+  function dimBeepRows(beepsOn) {
+    dimmable.forEach((wrapper) => wrapper.classList.toggle("dimmed", !beepsOn));
   }
 
   function addHint(wrapper, text) {
@@ -236,8 +249,11 @@ const Settings = (() => {
       input.type = "checkbox";
       input.className = "switch";
       input.setAttribute("role", "switch");
-      input.addEventListener("change", () => send(input.checked));
-      controls.push({ set: (s, force) => { if (force || document.activeElement !== input) input.checked = !!s[field.key]; }, saver });
+      input.addEventListener("change", () => { send(input.checked); if (field.key === "beep_enabled") dimBeepRows(input.checked); });
+      controls.push({ set: (s, force) => {
+        if (force || document.activeElement !== input) input.checked = !!s[field.key];
+        if (field.key === "beep_enabled") dimBeepRows(input.checked);
+      }, saver });
       return row(field, input);
     }
 

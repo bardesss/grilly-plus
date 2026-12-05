@@ -402,11 +402,13 @@ details.probe-type[open] summary .icon { transform: rotate(90deg); }
 }
 .card-title .save-note { font-weight: 400; letter-spacing: 0; text-transform: none; }
 .setting-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 52px; padding: 6px 0; border-top: 1px solid var(--border);
 }
 .card-title + .setting-row { border-top: 0; }
-.setting-row .field-label { margin: 0; font-size: 15px; color: var(--text); }
+.setting-row .hint { flex: 0 0 100%; margin: -2px 0 4px; }
+.setting-row.dimmed { opacity: .5; }
+.setting-row .field-label { flex: 1 1 0; min-width: 4em; margin: 0; font-size: 15px; color: var(--text); }
 .setting-row .stepper { flex: 0 0 auto; padding: 3px; gap: 4px; }
 .setting-row .step-btn { width: 44px; height: 44px; }
 .setting-row .step-value input { width: 5ch; font-size: 18px; }
