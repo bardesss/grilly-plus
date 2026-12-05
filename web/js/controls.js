@@ -89,8 +89,37 @@ const Controls = (() => {
     };
   }
 
-  // Status text next to a card or editor title: Saving… / Saved (fades) / the error
-  function showNote(el, state, detail) {
+  // The shared message line in el. Returns show(text, kind, action): kind "info", "saved" or "error",
+  // action an optional { label, run } button. A new message replaces the old one; show("") clears.
+  function messageLine(el, timer = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) }) {
+    let hideTimer = null;
+    function show(text, kind = "info", action = null) {
+      timer.clear(hideTimer);
+      el.replaceChildren();
+      el.className = "app-message " + kind;
+      if (!text) return;
+      const span = document.createElement("span");
+      span.textContent = text;
+      el.append(span);
+      if (action) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = action.label;
+        button.addEventListener("click", () => { show(""); action.run(); });
+        el.append(button);
+      }
+      hideTimer = timer.set(() => show(""), kind === "error" ? 8000 : kind === "saved" ? 2000 : 5000);
+    }
+    return show;
+  }
+
+  // Where showNote also reports Saved and errors: the app's message line, set by App.start
+  let report = null;
+  function onNote(fn) { report = fn; }
+
+  // Status text next to a card or editor title: Saving… / Saved (fades) / the error. Saved and errors
+  // also go to the message line, unless toLine is false (an error that is not about a save)
+  function showNote(el, state, detail, toLine = true) {
     clearTimeout(el.fadeTimer);
     el.classList.remove("saved", "error");
     if (state === "idle") el.textContent = "";
@@ -99,10 +128,12 @@ const Controls = (() => {
       el.textContent = "Saved";
       el.classList.add("saved");
       el.fadeTimer = setTimeout(() => { el.textContent = ""; el.classList.remove("saved"); }, 2000);
+      if (report && toLine) report("Saved", "saved");
     }
     if (state === "error") {
       el.textContent = detail && detail.message ? detail.message : "Could not save";
       el.classList.add("error");
+      if (report && toLine) report("Not saved: " + el.textContent, "error");
     }
   }
 
@@ -136,7 +167,7 @@ const Controls = (() => {
     });
   }
 
-  return { stepper, showNote, isEditing, addPasswordToggles, roundToStep };
+  return { stepper, showNote, onNote, messageLine, isEditing, addPasswordToggles, roundToStep };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = Controls;

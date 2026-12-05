@@ -1,5 +1,10 @@
 # Changelog (firmware only)
 
+## Unreleased
+
+### App
+- "Saved" and a failed save now show in a line just above the tabs, where you are looking, and a setting that did not save goes back to what the grill has
+
 ## 2026-12-05
 More free memory for notifications and the update check, a firmware about 200 KB smaller, and the free memory on the About page. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 

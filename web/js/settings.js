@@ -188,8 +188,8 @@ const Settings = (() => {
       let hint = null;
       if (field.key === "mqtt_topic") hint = addHint(wrapper, "");
       else if (field.hint) addHint(wrapper, field.hint);
-      controls.push({ set: (s) => {
-        if (document.activeElement !== input) input.value = s[field.key] ?? "";
+      controls.push({ set: (s, force) => {
+        if (force || document.activeElement !== input) input.value = s[field.key] ?? "";
         if (hint) hint.textContent = "Topics: " + (s.mqtt_topic || "grilly-plus") + "/" + s.uuid + "/…";
       }, saver });
       return wrapper;
@@ -226,7 +226,7 @@ const Settings = (() => {
       input.className = "switch";
       input.setAttribute("role", "switch");
       input.addEventListener("change", () => send(input.checked));
-      controls.push({ set: (s) => { if (document.activeElement !== input) input.checked = !!s[field.key]; }, saver });
+      controls.push({ set: (s, force) => { if (force || document.activeElement !== input) input.checked = !!s[field.key]; }, saver });
       return row(field, input);
     }
 
@@ -235,7 +235,7 @@ const Settings = (() => {
       const stepper = Controls.stepper(holder, {
         min: field.min, max: field.max, label: field.label, suffix: field.suffix || "", onChange: (value) => send(value),
       });
-      controls.push({ set: (s) => { if (!Controls.isEditing(holder)) stepper.set(s[field.key]); }, saver });
+      controls.push({ set: (s, force) => { if (force || !Controls.isEditing(holder)) stepper.set(s[field.key]); }, saver });
       return row(field, holder);
     }
 
@@ -259,8 +259,8 @@ const Settings = (() => {
       options.append(label);
     });
     group.append(legend, options);
-    controls.push({ set: (s) => {
-      if (Controls.isEditing(group)) return;
+    controls.push({ set: (s, force) => {
+      if (!force && Controls.isEditing(group)) return;
       group.querySelectorAll("input").forEach((input) => { input.checked = input.value === s[field.key]; });
     }, saver });
     return group;
@@ -277,6 +277,10 @@ const Settings = (() => {
       onStatus: (state, detail) => {
         Controls.showNote(note, state, detail);
         if (state === "saved" && detail) fill(detail);
+        // A refused change isn't on the grill: put this card's fields back to what the grill has
+        if (state === "error" && settings && !saver.hasPending()) {
+          controls.forEach((control) => { if (control.saver === saver) control.set(settings, true); });
+        }
       },
     });
     savers.push(saver);
