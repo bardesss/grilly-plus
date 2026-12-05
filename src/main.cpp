@@ -24,6 +24,7 @@
 #include "Display.h"
 #include "SharedLock.h"
 #include "Updater.h"
+#include "TlsGate.h"
 #include "Util.h"
 
 #include "esp_heap_caps.h"
@@ -171,6 +172,7 @@ void setup() {
     // ***********************************
 
     delay(100); //Needed to give the power rail time to adjust
+    tls::setup();       // one HTTPS connection at a time, for notifications and the update check
     notify::setup();    // before the battery and probes tasks, which queue notifications
     xTaskCreatePinnedToCore(task_battery, "Battery", task::batteryStackSize, NULL, 1, &task::batteryTask, 1);
     delay(100); //Needed to give the power rail time to adjust
