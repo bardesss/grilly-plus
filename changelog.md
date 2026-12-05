@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- The red mute bar now says what is alarming ("Brisket is ready. Tap to mute", "2 alarms. Tap to mute") and stays in the top bar on every page, above the offline bar
 - "Saved" and a failed save now show in a line just above the tabs, where you are looking, and a setting that did not save goes back to what the grill has
 - After you hide the alarm popup, a new alarm (another probe or a timer) opens it again. Its buttons now say "Mute alarm" and "Hide"
 - The probe editor opens with that probe's name, icon and alarm right away instead of the last probe's, looks greyed out until its settings have loaded, and says so with a "Try again" button when they could not be loaded
