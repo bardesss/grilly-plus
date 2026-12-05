@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### App
+- The probe editor title now reads "1 · Brisket" like the card and follows the name as you type. The food list is called "Preset", and "Save as preset" moved down next to Download CSV so it no longer looks like part of that list
 - "Send test" in Notifications now says "Set up a service first" under the button while it is greyed out, instead of only in a tooltip
 - Both firmware buttons in Settings are now called "Install", the fold-outs (Static IP, Hotspot address, Built-in presets) have a chevron like the other fold-outs, and the Network "Remove saved password" option says it takes effect when you tap Apply
 - The icon picker in the probe editor now shows the name of the chosen icon ("Icon: Beef"), and the preset lists in Settings show the same line icons as the cards instead of emoji
