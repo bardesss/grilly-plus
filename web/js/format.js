@@ -112,7 +112,7 @@ const Format = (() => {
       return { kind: "in-range", text: "In range", progress: 1 };
     }
     if (t >= target) return { kind: "ready", text: "Ready", progress: 1 };
-    return { kind: "to-go", text: "+" + (target - t).toFixed(1) + "° to go", progress: clamp(t / target) };
+    return { kind: "to-go", text: (target - t).toFixed(1) + "° to go", progress: clamp(t / target) };
   }
 
   function alarmLabel(probe) {
@@ -123,20 +123,20 @@ const Format = (() => {
   }
 
   // The clock time the target is reached, "18:05", for the end of the forecast
-  function readyAt(etaSeconds, nowMs = Date.now()) {
+  function readyAt(etaSeconds, nowMs = Date.now(), locale) {
     if (!(etaSeconds > 0)) return "";
-    return clock(nowMs + etaSeconds * 1000);
+    return clock(nowMs + etaSeconds * 1000, locale);
   }
 
-  function clock(ms) {
-    const at = new Date(ms);
-    return String(at.getHours()).padStart(2, "0") + ":" + String(at.getMinutes()).padStart(2, "0");
+  // In the phone's own style: "6:05 PM" or "18:05"
+  function clock(ms, locale) {
+    return new Date(ms).toLocaleTimeString(locale || [], { hour: "numeric", minute: "2-digit" });
   }
 
   // The offline bar: how old the readings on screen are, or just the problem before the first answer
-  function offlineText(lastReadingMs, restarting) {
+  function offlineText(lastReadingMs, restarting, locale) {
     if (restarting) return "The grill is restarting…";
-    return "Can't reach the grill" + (lastReadingMs ? ". Last reading " + clock(lastReadingMs) : "");
+    return "Can't reach the grill" + (lastReadingMs ? ". Last reading " + clock(lastReadingMs, locale) : "");
   }
 
   // One lost poll is normal on weak WiFi, so two in a row; but with nothing on screen yet, one is enough
@@ -209,6 +209,19 @@ const Format = (() => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     return hours > 0 ? hours + "h " + minutes + "m" : minutes + "m";
+  }
+
+  // The bare time under a card without an ETA: how long the probe has been in
+  function pluggedIn(seconds) {
+    const text = duration(seconds);
+    return text ? "plugged in " + text : "";
+  }
+
+  // The lowest and highest reading under the graph of a probe without an alarm
+  function lowHigh(lowest, highest) {
+    const low = Math.round(lowest);
+    const high = Math.round(highest);
+    return low === high ? high + "°" : "low " + low + "° · high " + high + "°";
   }
 
   // How long ago something happened, for the graph's start label. "now" under a minute.
@@ -285,7 +298,7 @@ const Format = (() => {
   }
 
   return { readyAt, offlineText, isOffline, restartExpected, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, settingsUpdateLine, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
-           offReasonText, resumeText, alarmMode, rangeStart, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
+           offReasonText, resumeText, alarmMode, rangeStart, probeStatus, alarmLabel, duration, pluggedIn, lowHigh, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = Format;

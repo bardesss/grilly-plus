@@ -47,7 +47,7 @@ test("battery clamps the percentage and picks a level", () => {
 
 test("probe status for no alarm, target and range", () => {
   assert.deepEqual(Format.probeStatus(probe(71.4, 0)), { kind: "none", text: "", progress: null });
-  assert.deepEqual(Format.probeStatus(probe(71.4, 95)), { kind: "to-go", text: "+23.6° to go", progress: 71.4 / 95 });
+  assert.deepEqual(Format.probeStatus(probe(71.4, 95)), { kind: "to-go", text: "23.6° to go", progress: 71.4 / 95 });
   assert.deepEqual(Format.probeStatus(probe(95.2, 95)), { kind: "ready", text: "Ready", progress: 1 });
   assert.deepEqual(Format.probeStatus(probe(90, 93, 88)), { kind: "in-range", text: "In range", progress: 1 });
   assert.equal(Format.probeStatus(probe(80, 93, 88)).text, "Too low");
@@ -159,9 +159,25 @@ test("progressNote shows the stall instead of the time to target", () => {
 
 test("readyAt is the clock time the target is reached", () => {
   const now = new Date(2026, 10, 22, 17, 30, 0).getTime();
-  assert.equal(Format.readyAt(2100, now), "18:05");
-  assert.equal(Format.readyAt(5 * 3600, now), "22:30");
-  assert.equal(Format.readyAt(-1, now), "");
+  assert.equal(Format.readyAt(2100, now, "nl-NL"), "18:05");
+  assert.equal(Format.readyAt(5 * 3600, now, "nl-NL"), "22:30");
+  assert.equal(Format.readyAt(-1, now, "nl-NL"), "");
+});
+
+test("readyAt follows the 12-hour style of the locale", () => {
+  const now = new Date(2026, 10, 22, 17, 30, 0).getTime();
+  assert.match(Format.readyAt(2100, now, "en-US"), /^6:05\s?PM$/);
+});
+
+test("pluggedIn says what the bare duration means", () => {
+  assert.equal(Format.pluggedIn(13260), "plugged in 3h 41m");
+  assert.equal(Format.pluggedIn(30), "plugged in <1m");
+  assert.equal(Format.pluggedIn(0), "");
+});
+
+test("lowHigh labels the readings of a probe without an alarm", () => {
+  assert.equal(Format.lowHigh(105.6, 117.8), "low 106° · high 118°");
+  assert.equal(Format.lowHigh(106.2, 105.9), "106°");
 });
 
 test("probeStatus says Lid open instead of Too low while the lid watch waits", () => {
@@ -203,8 +219,8 @@ test("memoryText shows free memory, the largest block and the lowest point in KB
 
 test("offlineText says how old the last reading is, as a clock time", () => {
   const at = new Date(2026, 11, 5, 14, 2, 30).getTime();
-  assert.equal(Format.offlineText(at), "Can't reach the grill. Last reading 14:02");
-  assert.equal(Format.offlineText(new Date(2026, 11, 5, 9, 5).getTime()), "Can't reach the grill. Last reading 09:05");
+  assert.equal(Format.offlineText(at, false, "nl-NL"), "Can't reach the grill. Last reading 14:02");
+  assert.equal(Format.offlineText(new Date(2026, 11, 5, 9, 5).getTime(), false, "nl-NL"), "Can't reach the grill. Last reading 9:05");
   assert.equal(Format.offlineText(null), "Can't reach the grill");
 });
 
@@ -212,7 +228,7 @@ test("offlineText says the grill is restarting while a restart is expected", () 
   const at = new Date(2026, 11, 5, 14, 2).getTime();
   assert.equal(Format.offlineText(at, true), "The grill is restarting…");
   assert.equal(Format.offlineText(null, true), "The grill is restarting…");
-  assert.equal(Format.offlineText(at, false), "Can't reach the grill. Last reading 14:02");
+  assert.equal(Format.offlineText(at, false, "nl-NL"), "Can't reach the grill. Last reading 14:02");
 });
 
 test("restartExpected is true until the deadline", () => {
