@@ -96,7 +96,7 @@ Grilly+ is a fork of [Free-Grilly](https://github.com/epiecs/free-grilly) by [Ep
 - **Time to target**, worked out from the last 10 minutes of readings in target mode. After a sudden drop, such as opening the lid, it picks up again after about 3 minutes of climbing.
 - **Stall detection:** when brisket or pork shoulder sits flat for 20 minutes between 60 and 80 °C, the card says "In the stall" and the grill shows STALL, so you know why the time to target is gone.
 - **Lid open:** in range mode, opening the lid makes the grill temperature drop fast. Grilly+ notices and holds back the "too low" alarm for a few minutes while the grill recovers; the card says "Lid open".
-- **Alarm in the browser:** a dialog says which probe went off and why, with a big Mute button. The page beeps along with the grill, vibrates on Android and shows a bell in the tab title. Switch it off per browser under **Settings › This browser**.
+- **Alarm in the browser:** a dialog says which probe went off and why, with a big **Mute alarm** button. The page beeps along with the grill, vibrates on Android and shows a bell in the tab title. Switch it off per browser under **Settings › This browser**.
 - **Phone notifications** through Telegram, ntfy and/or Pushover for ready, almost ready, too hot or too cold, the stall, a step that is reached, a low battery (20 % and 10 %) and a timer that runs out, each with its own switch. They also arrive when the beeper is off. Set it up under **Settings › Notifications**, where each service folds open and shows whether it is set up, and tap **Send test**:
   - **Telegram:** create a bot with @BotFather, paste its token and your chat ID.
   - **ntfy:** pick a hard-to-guess topic, fill in `https://ntfy.sh/your-topic` (or your own ntfy server) and subscribe to it in the [ntfy app](https://ntfy.sh). No account needed.
@@ -153,7 +153,7 @@ The [WiFi guide](docs/how_to_connect_to_wifi.md) walks through it with screensho
 
 ### Timers
 
-Tap **+ Timer** on the Grill page, give it a name ("Flip the ribs") and the minutes, or tap 5, 10, 15, 30 or 60. Up to 6 timers run at once, on the grill itself, so they keep going with the app closed. The grill's top bar shows the one that ends first. When one runs out the grill beeps like a probe alarm and shows **TIME'S UP** with its name; a short press on the button stops it and goes back to the page you were on. The app shows it in the alarm popup, and **Mute** stops it too. Tap the cross on a timer to stop it early. Timers carry on after a restart, like the rest of the cook (see [Restarts](#restarts)). With phone notifications set up you also get "⏰ Flip the ribs: time's up" (switch: **A timer runs out**).
+Tap **+ Timer** on the Grill page, give it a name ("Flip the ribs") and the minutes, or tap 5, 10, 15, 30 or 60. Up to 6 timers run at once, on the grill itself, so they keep going with the app closed. The grill's top bar shows the one that ends first. When one runs out the grill beeps like a probe alarm and shows **TIME'S UP** with its name; a short press on the button stops it and goes back to the page you were on. The app shows it in the alarm popup, and **Mute alarm** stops it too. Tap the cross on a timer to stop it early. Timers carry on after a restart, like the rest of the cook (see [Restarts](#restarts)). With phone notifications set up you also get "⏰ Flip the ribs: time's up" (switch: **A timer runs out**).
 
 Meat needs to rest before you slice it. Set a **Rest timer** in a probe's editor (in Target mode) and a timer "Rest: Brisket" starts by itself when the probe reaches its target. Picking a food fills in a usual rest time, like 60 minutes for brisket or 5 for a steak; 0 turns it off. The grill keeps the rest time per probe, like the target.
 
@@ -181,7 +181,7 @@ Your own presets go on top of that list. Set a probe up the way you like it and 
 
 Each probe can have an icon for what's on it: beef, lamb, pork, poultry, fish, sausage, vegetables, the pit or smoker, or other. Picking a food sets it, or choose one under **Icon** in the editor. It shows on the probe's card and on the grill's screen, next to the temperature with one probe, next to the probe number with two to four, and after the temperature with five or more.
 
-While the app is open, an alarm opens a dialog that says which probe went off and why, with **Mute** and **Close**, and the page beeps along with the grill. Browsers only allow sound after you tapped the page once, and phones pause pages in the background, so keep the page on screen. **Settings › This browser** has a test sound and a switch to turn it off.
+While the app is open, an alarm opens a dialog that says which probe went off and why, with **Mute alarm** and **Hide**, and the page beeps along with the grill. Browsers only allow sound after you tapped the page once, and phones pause pages in the background, so keep the page on screen. **Hide** keeps the beeping; the popup comes back when another probe or timer goes off. **Settings › This browser** has a test sound and a switch to turn it off.
 
 **Calibration offset** (-10 to 10 °C) corrects a probe that reads a little high or low. It belongs to the socket, not the probe, so keep the probe in the same socket.
 
