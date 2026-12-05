@@ -207,3 +207,20 @@ test("offlineText says how old the last reading is, as a clock time", () => {
   assert.equal(Format.offlineText(new Date(2026, 11, 5, 9, 5).getTime()), "Can't reach the grill. Last reading 09:05");
   assert.equal(Format.offlineText(null), "Can't reach the grill");
 });
+
+test("alarmMessages lists probes and finished timers, muteText sums them up", () => {
+  const status = {
+    temperature_unit: "celcius",
+    probes: [
+      { probe_id: 2, name: "Brisket", connected: true, alarm: true, temperature: 95.2, target_temperature: 95, minimum_temperature: 0 },
+      { probe_id: 3, name: "Pork", connected: true, alarm: false, temperature: 60, target_temperature: 95, minimum_temperature: 0 },
+    ],
+    timers: [{ id: 1, probe: 0, name: "Wrap", done: true }, { id: 2, probe: 0, name: "Other", done: false }],
+  };
+  assert.deepEqual(Format.alarmMessages(status).map((m) => m.title), ["Brisket is ready", "Wrap: time's up"]);
+  assert.equal(Format.muteText(status), "2 alarms. Tap to mute");
+  status.timers = [];
+  assert.equal(Format.muteText(status), "Brisket is ready. Tap to mute");
+  status.probes[0].alarm = false;
+  assert.equal(Format.muteText(status), "Alarm. Tap to mute");
+});

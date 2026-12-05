@@ -151,6 +151,19 @@ const Format = (() => {
     return { title: name, detail: now };
   }
 
+  // Every alarm that sounds now (probes, then finished timers), as the dialog and the mute bar list them
+  function alarmMessages(status) {
+    return status.probes.filter((probe) => probe.alarm && probe.connected).map((probe) => alarmMessage(probe, status.temperature_unit))
+      .concat((status.timers || []).filter((timer) => timer.done).map(timerMessage));
+  }
+
+  // The mute bar's text: "Brisket is ready. Tap to mute" or "2 alarms. Tap to mute"
+  function muteText(status) {
+    const messages = alarmMessages(status);
+    const what = messages.length === 1 ? messages[0].title : messages.length > 1 ? messages.length + " alarms" : "Alarm";
+    return what + ". Tap to mute";
+  }
+
   // Time left on a timer: m:ss under an hour, h:mm:ss from an hour up
   function timerLeft(seconds) {
     const s = Math.max(0, Math.round(seconds));
@@ -252,7 +265,7 @@ const Format = (() => {
     return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   }
 
-  return { readyAt, offlineText, progressNote, alarmMessage, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
+  return { readyAt, offlineText, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
            offReasonText, resumeText, alarmMode, probeStatus, alarmLabel, duration, ago, eta, emptySockets, changedFields, editorPreview };
 })();
 

@@ -43,11 +43,17 @@ const App = (() => {
   // Suppress re-showing the mute control for a bit after a successful mute: the alarm task takes
   // up to ~2s to actually clear alarm_sounding, and we don't want it to flicker back in the meantime.
   let muteSuppressedUntil = 0;
+  let muteText = "Alarm. Tap to mute";   // what the bar says; a failed mute shows its error for a moment instead
+  let muteError = false;
 
   function renderAlarmMute(s) {
     const wrap = document.getElementById("alarm-mute-wrap");
     const showing = Date.now() < muteSuppressedUntil ? false : !!s.alarm_sounding;
     wrap.hidden = !showing;
+    if (showing) {
+      muteText = Format.muteText(s);
+      if (!muteError) document.getElementById("alarm-mute-text").textContent = muteText;
+    }
   }
 
   function renderHeader(s) {
@@ -126,7 +132,6 @@ const App = (() => {
     const wrap = document.getElementById("alarm-mute-wrap");
     const button = document.getElementById("alarm-mute-btn");
     const text = document.getElementById("alarm-mute-text");
-    const defaultText = text.textContent;
     let resetTimer = null;
 
     button.addEventListener("click", async () => {
@@ -137,8 +142,9 @@ const App = (() => {
         wrap.hidden = true;
       } catch (error) {
         clearTimeout(resetTimer);
+        muteError = true;
         text.textContent = error.message || "Couldn't mute the alarm";
-        resetTimer = setTimeout(() => { text.textContent = defaultText; }, 2500);
+        resetTimer = setTimeout(() => { muteError = false; text.textContent = muteText; }, 2500);
       } finally {
         button.disabled = false;
       }

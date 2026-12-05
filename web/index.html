@@ -67,18 +67,17 @@
     </span>
   </div>
   <div class="topbar-alerts">
+    <div class="alarm-mute-wrap" id="alarm-mute-wrap" role="alert" hidden>
+      <button type="button" class="alarm-mute-btn" id="alarm-mute-btn">
+        <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+        <span id="alarm-mute-text">Alarm. Tap to mute</span>
+      </button>
+    </div>
     <div class="banner" id="offline-banner" role="alert" hidden>Can't reach the grill</div>
   </div>
 </header>
 
 <div class="app-message" id="app-message" role="status"></div>
-
-<div class="alarm-mute-wrap" id="alarm-mute-wrap" role="alert" hidden>
-  <button type="button" class="alarm-mute-btn" id="alarm-mute-btn">
-    <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
-    <span id="alarm-mute-text">Alarm — tap to mute</span>
-  </button>
-</div>
 
 <main>
   <section class="view" id="view-grill" data-view="grill" aria-label="Grill" tabindex="-1"></section>

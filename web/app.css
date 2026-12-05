@@ -152,9 +152,8 @@ body.offline .live { opacity: .4; }
 body.offline .probe-temp .unit { display: none; }
 body.offline .probe-temp::after { content: "old"; font-size: 16px; font-weight: 600; color: var(--muted); margin-left: 6px; }
 
-/* Alarm mute control: a full-width bar in the normal page flow, directly under the top bar, so it
-   pushes content down instead of covering it. Same layout on phones and wide screens. */
-.alarm-mute-wrap { margin: 0 16px 10px; }
+/* Alarm mute control: a full-width bar in the sticky top bar (.topbar-alerts, above the offline bar),
+   so it stays in view on every page. */
 .alarm-mute-btn {
   display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px;
@@ -167,9 +166,6 @@ body.offline .probe-temp::after { content: "old"; font-size: 16px; font-weight: 
 @keyframes alarm-pulse {
   0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
   50% { box-shadow: 0 0 0 6px var(--accent-soft); }
-}
-@media (min-width: 768px) {
-  .alarm-mute-wrap { max-width: 1100px; margin: 0 auto 16px; padding: 0 24px; }
 }
 
 /* Shared building blocks */
