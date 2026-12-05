@@ -75,7 +75,7 @@ const App = (() => {
     signalPill.hidden = false;
     signalPill.className = "pill " + (signal.hotspot ? "" : "level-" + (signal.bars >= 3 ? "good" : signal.bars === 2 ? "warn" : "bad"));
     document.getElementById("signal-bars").style.display = signal.hotspot ? "none" : "";
-    document.getElementById("signal-hotspot").hidden = !signal.hotspot;
+    document.getElementById("signal-hotspot").toggleAttribute("hidden", !signal.hotspot);   // svg elements have no .hidden property
     document.querySelectorAll("#signal-bars .signal-bar").forEach((bar, index) => {
       bar.classList.toggle("on", index < signal.bars);
     });
