@@ -1,5 +1,10 @@
 # Changelog (firmware only)
 
+## Unreleased
+
+### Fixes
+- A notification and an update check no longer open their secure connections at the same time, and each waits up to 30 seconds for enough free memory instead of failing at once. The serial log shows the free memory before each secure connection
+
 ## 2026-12-03
 Fixes for a cook that carries on after a restart, and an honest message when the grill runs out of memory while it sends. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 

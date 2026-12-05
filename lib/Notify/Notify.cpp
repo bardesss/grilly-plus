@@ -3,6 +3,7 @@
 #include <HTTPClient.h>
 #include <WiFiClient.h>
 #include <WiFiClientSecure.h>
+#include "TlsGate.h"
 #include <esp_heap_caps.h>
 #include <freertos/queue.h>
 
@@ -171,6 +172,8 @@ void make_message(const Item& item, Message& message){
 
 // What the heap looked like when a POST was tried, for telling a refused connection apart from TLS
 // running out of memory
+constexpr uint32_t TLS_TURN_WAIT_MS = 60000;    // an update check takes 5 to 15 s
+
 struct Reach {
     bool   secure        = false;
     size_t free_heap     = 0;
@@ -179,7 +182,7 @@ struct Reach {
 
 // POSTs a JSON body over http or https (checked against the root certificates). Returns the HTTP
 // status, or a negative HTTPClient error; *answer gets the body of a refusal, *reach the heap.
-int post_json(const String& url, const String& bearer, const String& payload, String* answer, Reach* reach){
+int post_json_now(const String& url, const String& bearer, const String& payload, String* answer, Reach* reach){
     WiFiClientSecure secure;    // both declared before http, so http is destroyed first
     WiFiClient plain;
     HTTPClient http;
@@ -221,6 +224,14 @@ int post_json(const String& url, const String& bearer, const String& payload, St
     }
     http.end();
     return status;
+}
+
+// An https POST waits for its turn (an update check may be connecting) and for the memory; a plain
+// http one to a server on the home network needs neither
+int post_json(const String& url, const String& bearer, const String& payload, String* answer, Reach* reach){
+    if(!url.startsWith("https://")){ return post_json_now(url, bearer, payload, answer, reach); }
+    tls::Turn turn("Notification", TLS_TURN_WAIT_MS);
+    return post_json_now(url, bearer, payload, answer, reach);
 }
 
 // Why a service couldn't be reached, in the words of NotifyEvents (which the tests cover)

@@ -4,6 +4,7 @@
 #include <new>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include "TlsGate.h"
 #include <HTTPClient.h>
 #include <Update.h>
 #include <Preferences.h>
@@ -109,6 +110,7 @@ String reach_message(const char* what, int code, size_t free_heap, size_t larges
 
 // Fetches the latest release into out. "" when it worked, otherwise why not.
 String fetch_latest(ghupdate::Release& out){
+    tls::Turn turn("Update check", 60000);    // a notification may be connecting; before client, so it's given back last
     WiFiClientSecure client;    // declared before http, so http is destroyed first
     HTTPClient http;
     prepare_http(client, http, current_version());
