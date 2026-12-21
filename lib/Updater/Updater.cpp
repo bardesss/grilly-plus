@@ -15,6 +15,7 @@
 #include "Display.h"
 #include "GitHubRoots.h"
 #include "Board.h"
+#include "BoardMarker.h"
 #include "GitHubUpdate.h"
 #include "Grill.h"
 #include "GrillConfig.h"
@@ -39,6 +40,7 @@ constexpr uint32_t WIFI_WAIT_MS          = 30000;
 constexpr uint32_t STALL_MS              = 20000;
 constexpr uint32_t INSTALL_DEADLINE_MS   = 5UL * 60 * 1000;
 constexpr size_t   CHUNK_SIZE            = 2048;
+static_assert(CHUNK_SIZE >= board_marker::HEAD_BYTES, "The board marker must fit in one chunk");
 
 // The check. Guarded by the SharedLock: written by the check task, read by the webserver task.
 ghupdate::Release offered;
@@ -200,7 +202,8 @@ String write_stream(HTTPClient& http){
     mbedtls_sha256_starts_ret(&sha, 0);     // 0 = SHA-256, not SHA-224
 
     WiFiClient* stream = http.getStreamPtr();
-    uint32_t total     = 0;
+    uint32_t total     = 0;     // written
+    size_t   filled    = 0;     // in the buffer, not written yet
     uint32_t last_data = millis();
     int      shown     = 0;
     String   error;
@@ -215,22 +218,29 @@ String write_stream(HTTPClient& http){
         }
 
         size_t wanted = available;
-        if(wanted > CHUNK_SIZE){ wanted = CHUNK_SIZE; }
-        if(wanted > (size_t)(job.size - total)){ wanted = job.size - total; }
-        int read = stream->readBytes(buffer.get(), wanted);
+        if(wanted > CHUNK_SIZE - filled){ wanted = CHUNK_SIZE - filled; }
+        if(wanted > (size_t)(job.size - total - filled)){ wanted = job.size - total - filled; }
+        int read = stream->readBytes(buffer.get() + filled, wanted);
         if(read <= 0){
             if(millis() - last_data >= STALL_MS){ error = "The download stalled"; break; }
             continue;
         }
 
-        // Every app image starts with the ESP32 image magic byte; a factory image would start with
-        // the bootloader at another offset and must never land in an app slot
-        if(total == 0 && buffer[0] != 0xE9){ error = "This is not an OTA firmware file"; break; }
-
-        if(Update.write(buffer.get(), read) != (size_t)read){ error = Update.errorString(); break; }
-        mbedtls_sha256_update_ret(&sha, buffer.get(), read);
-        total     += read;
+        filled    += read;
         last_data  = millis();
+
+        // A factory image or firmware for another board must never land in an app slot. The board
+        // marker isn't at the very start, so collect enough of the file before the first write.
+        if(total == 0){
+            if(filled < board_marker::HEAD_BYTES && filled < job.size){ continue; }
+            const char* refused = board::refuse_update(buffer.get(), filled);
+            if(refused != nullptr){ error = refused; break; }
+        }
+
+        if(Update.write(buffer.get(), filled) != filled){ error = Update.errorString(); break; }
+        mbedtls_sha256_update_ret(&sha, buffer.get(), filled);
+        total  += filled;
+        filled  = 0;
 
         int percent = (int)((uint64_t)total * 100 / job.size);
         if(percent - shown >= 2){

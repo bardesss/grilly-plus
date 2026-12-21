@@ -17,4 +17,15 @@ const char* id(){
     return MARKER.board;
 }
 
+const char* refuse_update(const uint8_t* head, size_t length){
+    switch(board_marker::check(head, length, id(), ALLOW_UNMARKED)){
+        case board_marker::Verdict::ACCEPT:       return nullptr;
+        case board_marker::Verdict::NEED_MORE:    // the whole file is shorter than an image's header
+        case board_marker::Verdict::NOT_FIRMWARE: return NOT_FIRMWARE_ERROR;
+        case board_marker::Verdict::WRONG_BOARD:
+        case board_marker::Verdict::NO_MARKER:    return WRONG_BOARD_ERROR;
+    }
+    return WRONG_BOARD_ERROR;
+}
+
 }
