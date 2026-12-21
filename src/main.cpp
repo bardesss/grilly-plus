@@ -6,6 +6,7 @@
 #include <string>
 
 #include "Api.h"
+#include "Board.h"
 #include "Buzzer.h"
 #include "Grill.h"
 #include "GrillClock.h"
@@ -58,6 +59,7 @@ void setup() {
 
     Serial.begin(115200); // Initialize serial communication at 115200 bits per second
     // delay(5000);          // Give serial monitor time to catch up
+    Serial.printf("Board: %s\n", board::id());
 
     // Guards the Strings shared between tasks, must exist before the first task starts
     create_shared_lock();
