@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Firmware
+- The firmware file now says which device it is for, and the grill refuses a file made for another one. Older Grilly+ releases, which don't say it, can still be installed
+
 ### App
 - Back closes the probe editor and stays on the Grill page. It used to change the page behind the open editor
 
