@@ -142,6 +142,9 @@ test("updateStatus kinds and texts", () => {
   assert.deepEqual(Format.updateStatus({ state: "idle", available: true, latest: "26.10.03" }), { kind: "available", text: "26.10.03 is available" });
   assert.deepEqual(Format.updateStatus({ state: "idle", available: false, latest: "26.09.28", checked_seconds_ago: 7300 }),
     { kind: "current", text: "You have the newest version · checked 2 h ago" });
+  // The newest release has no file for this board, so the grill sends no version
+  assert.deepEqual(Format.updateStatus({ state: "idle", latest: "", available: false, checked_seconds_ago: 30 }),
+    { kind: "current", text: "You have the newest version · checked just now" });
   assert.deepEqual(Format.updateStatus({ state: "idle", latest: "", checked_seconds_ago: -1 }), { kind: "unknown", text: "Not checked yet" });
 });
 

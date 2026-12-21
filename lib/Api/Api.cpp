@@ -10,6 +10,7 @@
 #include "GrillConfig.h"
 
 #include "Api.h"
+#include "Board.h"
 #include "Config.h"
 #include "Display.h"
 #include <esp_random.h>
@@ -590,9 +591,10 @@ void upload_api_update(){
 
     if(upload.status == UPLOAD_FILE_WRITE){
         if(!Update.isRunning()){
-            // An app image starts with 0xE9. The -full.bin for usb flashing starts with 0xFF padding.
-            if(upload.currentSize == 0 || upload.buf[0] != 0xE9){
-                reject_update(400, "This is not an OTA firmware file. Use the -ota.bin file.");
+            // The first block is always full, unless the whole file is smaller. So it holds the board marker.
+            const char* refused = board::refuse_update(upload.buf, upload.currentSize);
+            if(refused != nullptr){
+                reject_update(400, refused);
                 return;
             }
             if(!Update.begin(UPDATE_SIZE_UNKNOWN)){

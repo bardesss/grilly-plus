@@ -297,7 +297,8 @@ const Format = (() => {
     if (latest.state === "checking") return { kind: "checking", text: "Checking GitHub…" };
     if (latest.state === "error") return { kind: "error", text: "Couldn't check: " + (latest.error || "unknown error") };
     if (latest.available && latest.latest) return { kind: "available", text: latest.latest + " is available" };
-    if (latest.latest) return { kind: "current", text: "You have the newest version · " + checkedAgo(latest.checked_seconds_ago) };
+    // No version after a check: the newest release has no file for this board
+    if (latest.latest || latest.checked_seconds_ago >= 0) return { kind: "current", text: "You have the newest version · " + checkedAgo(latest.checked_seconds_ago) };
     return { kind: "unknown", text: "Not checked yet" };
   }
 
