@@ -14,6 +14,7 @@
 #include "Config.h"
 #include "Display.h"
 #include "GitHubRoots.h"
+#include "Board.h"
 #include "GitHubUpdate.h"
 #include "Grill.h"
 #include "GrillConfig.h"
@@ -135,7 +136,7 @@ String fetch_latest(ghupdate::Release& out){
         if(json_error){
             error = String("GitHub's answer couldn't be read (") + json_error.c_str() + ")";
         } else {
-            const char* why_not = ghupdate::read_release(doc.as<JsonVariantConst>(), out);
+            const char* why_not = ghupdate::read_release(doc.as<JsonVariantConst>(), board::UPDATE_SUFFIX, out);
             if(why_not != nullptr){ error = why_not; }
         }
     }
@@ -151,13 +152,13 @@ void run_check(){
     SharedLock lock;    // the check state
     if(error == ""){
         offered   = result;
-        has_offer = true;
+        has_offer = result.has_file;     // nothing to offer when the release isn't for this board
         state     = "idle";
         check_error = "";
         last_success_ms   = millis();
         ever_succeeded    = true;
         last_check_failed = false;
-        Serial.printf("Update check: latest release is %s\n", offered.version);
+        Serial.printf("Update check: latest release is %s%s\n", offered.version, has_offer ? "" : ", without a file for this board");
     } else {
         // The previous offer stays, a failed check doesn't make a known release go away
         state       = "error";
