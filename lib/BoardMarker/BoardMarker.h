@@ -7,6 +7,8 @@
 namespace board_marker {
 
 constexpr char    MAGIC[8]       = {'G','R','L','Y','B','R','D','1'};
+// Don't raise this: devices refuse an unknown layout, so every device in use would refuse all newer
+// releases, also those for its own board
 constexpr uint8_t LAYOUT_VERSION = 1;
 
 // Part of the image format, also read by tools/check_board_marker.py

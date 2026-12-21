@@ -55,6 +55,11 @@ fi
 # Build, a failed build stops the script here (set -e) before anything is copied
 "$platformio" run
 
+# Grills refuse firmware marked for another board, so a release needs a correct marker
+python_command=python3
+"$python_command" -c "" 2>/dev/null || python_command=python    # python3 is often missing on Windows
+"$python_command" tools/check_board_marker.py .pio/build/esp32dev/firmware.bin grilleye
+
 # Copy ota update
 cp .pio/build/esp32dev/firmware.bin dist/grilly-plus-$name-ota.bin
 
