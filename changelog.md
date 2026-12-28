@@ -1,6 +1,7 @@
 # Changelog (firmware only)
 
-## Unreleased
+## 2026-12-28
+Set up a probe before you plug it in. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 
 ### App
 - Back closes the probe editor and stays on the Grill page. It used to change the page behind the open editor
