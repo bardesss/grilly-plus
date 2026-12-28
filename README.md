@@ -113,6 +113,7 @@ Grilly+ is a fork of [Free-Grilly](https://github.com/epiecs/free-grilly) by [Ep
 
 ### In the web app
 - **Dashboard** with a card per connected probe: temperature, a graph of the whole cook with a dot at the current reading, the target line (labelled) or range band, and "ready in ~1h 20m". With a time to target, a dotted forecast runs from now up to the target and ends at the clock time it'll be ready.
+- **Set up probes before you plug them in:** tap an empty socket under the cards to give it a name and a target. The socket shows what is set up for it, and the grill uses it as soon as the probe is in.
 - **Food presets:** pick steak medium-rare, pulled pork, chicken breast or one of about 20 other foods, and the target fills in. Safe temperatures follow the USDA. Add your own (also ranges, like your smoker's sweet spot), and hide the ones you never use.
 - **Food icons** on the cards and on the grill's screen, so you see at a glance which probe is in the chicken.
 - **Probe editor:** name, alarm (off / target / range) with large steppers, probe type, calibration offset, and a large chart with temperature labels, a "30 min / Whole cook" switch, **Download CSV** and **Clear history**.
