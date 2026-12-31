@@ -17,7 +17,8 @@ const StepRows = (() => {
 
   const plain = (list) => list.map(({ action, temperature }) => ({ action, temperature }));
 
-  // options: { unit: () => "celcius"|"fahrenheit", onChange(list), onError(message) }
+  // options: { unit: () => "celcius"|"fahrenheit", onChange(list), onError(message), skippedHint }
+  // skippedHint replaces the text under a step at or above the target
   function create(container, options) {
     let list = [];
     let target = 0;
@@ -95,7 +96,7 @@ const StepRows = (() => {
       });
       const hint = document.createElement("p");
       hint.className = "hint step-hint";
-      hint.textContent = "Above the target, so it's skipped";
+      hint.textContent = options.skippedHint || "Above the target, so it's skipped";
       el.append(action, at, box, remove, hint);
       el.parts = { action, temperature, remove, hint };
       return el;
