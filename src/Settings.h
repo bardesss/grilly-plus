@@ -264,13 +264,12 @@ namespace web{
 namespace task{
     TaskHandle_t alarmTask;
     TaskHandle_t batteryTask;
-    TaskHandle_t mqttTask;
+    TaskHandle_t mqttTask;         // NULL while not running, only loop() uses these two
     TaskHandle_t opengrillTask;
     TaskHandle_t powerbuttonTask;
     TaskHandle_t probesTask;
     TaskHandle_t screenTask;
     TaskHandle_t webserverTask;
-    TaskHandle_t stackmonitorTask;
 
     // Probes and alarm used about 600 of 1000 bytes with little margin for the lock and float math,
     // battery about 1150 of 2000 with its serial logging. Heap has well over 100 KB free.
@@ -282,5 +281,4 @@ namespace task{
     int probesStackSize       = 5120;   // room for the history and eta calculation, and saving the cook to flash
     int screenStackSize       = 3000;
     int webserverStackSize    = 8000;
-    int stackmonitorStackSize = 4000;
 }

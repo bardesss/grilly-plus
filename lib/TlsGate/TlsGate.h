@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include <WiFiClientSecure.h>
 
 // One HTTPS connection at a time. Each wants about 32 KB of heap (lib/TlsBudget), and a notification
 // and an update check opening theirs together could ask for 64 KB (issue #113).
@@ -23,5 +24,10 @@ public:
 private:
     bool held_ = false;
 };
+
+// Whether the server answered but the handshake failed, after a request that returned an error. The
+// HTTP client calls both a refused connection. Never getting to the handshake, and a
+// handshake that got no answer in time, are -1 or 0.
+bool handshake_failed(WiFiClientSecure& client);
 
 }  // namespace tls

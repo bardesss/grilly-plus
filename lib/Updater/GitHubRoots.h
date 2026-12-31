@@ -1,7 +1,12 @@
 #pragma once
-// Root certificates for the GitHub update: github.com and api.github.com chain to USERTrust ECC,
-// the release download (release-assets.githubusercontent.com) to ISRG Root X1. The RSA/X2 siblings
-// are there in case GitHub switches chains. Checked 2026-09-29.
+// Root certificates for the GitHub update. github.com, api.github.com and the release download
+// (release-assets.githubusercontent.com) all chain to ISRG (Let's Encrypt), checked 2026-12-31. In
+// September github.com and api.github.com still chained to USERTrust, so those stay in the list in
+// case GitHub switches back.
+//
+// Every root in the list takes memory during the handshake, and the check runs next to everything
+// else the grill does. So it first tries with only the roots from the marker on (issue 113).
+static const char GITHUB_ROOTS_NOW_MARKER[] = "ISRG, used by GitHub now";
 static const char GITHUB_ROOTS[] = R"PEM(
 -----BEGIN CERTIFICATE-----
 MIICjzCCAhWgAwIBAgIQXIuZxVqUxdJxVt7NiYDMJjAKBggqhkjOPQQDAzCBiDEL
@@ -53,6 +58,7 @@ VXyNWQKV3WKdwrnuWih0hKWbt5DHDAff9Yk2dDLWKMGwsAvgnEzDHNb842m1R0aB
 L6KCq9NjRHDEjf8tM7qtj3u1cIiuPhnPQCjY/MiQu12ZIvVS5ljFH4gxQ+6IHdfG
 jjxDah2nGN59PRbxYvnKkKj9
 -----END CERTIFICATE-----
+ISRG, used by GitHub now
 -----BEGIN CERTIFICATE-----
 MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
 TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
