@@ -160,15 +160,14 @@ void reach_error(char* out, size_t size, const char* service, const char* reason
     }
     unsigned free_kb  = (unsigned)(free_heap / 1024);
     unsigned block_kb = (unsigned)(largest_block / 1024);
-    size_t needed = handshake_failed ? TLS_HANDSHAKE_NEEDED : TLS_HEAP_NEEDED;
-    if(free_heap < needed || largest_block < TLS_BLOCK_NEEDED){
+    if(free_heap < TLS_HEAP_NEEDED || largest_block < TLS_BLOCK_NEEDED){
         snprintf(out, size, "Couldn't reach %s: not enough memory for a secure connection "
                             "(%u KB free, biggest block %u KB)", service, free_kb, block_kb);
         return;
     }
     if(handshake_failed){
-        snprintf(out, size, "Couldn't reach %s: the secure connection failed "
-                            "(%u KB free, biggest block %u KB)", service, free_kb, block_kb);
+        snprintf(out, size, "Couldn't reach %s: the secure connection failed%s (%u KB free, biggest block %u KB)",
+                 service, free_heap < TLS_HANDSHAKE_NEEDED ? ", probably too little memory" : "", free_kb, block_kb);
         return;
     }
     snprintf(out, size, "Couldn't reach %s (%s, %u KB free, biggest block %u KB)",

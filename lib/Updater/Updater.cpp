@@ -110,7 +110,8 @@ String reach_message(const char* what, int code, WiFiClientSecure& client, size_
 // ***********************************
 
 // Fetches the latest release into out. "" when it worked, otherwise why not. *untrusted: GitHub's
-// certificate didn't check out against these roots.
+// certificate didn't check out against these roots. A check that runs out of memory gives the same
+// error, so it is only set when there was enough.
 String fetch_latest_with(const char* roots, ghupdate::Release& out, bool* untrusted){
     tls::Turn turn("Update check", 60000);    // a notification may be connecting; before client, so it's given back last
     WiFiClientSecure client;    // declared before http, so http is destroyed first
@@ -126,7 +127,8 @@ String fetch_latest_with(const char* roots, ghupdate::Release& out, bool* untrus
     int code = http.GET();
     if(code < 0){
         char text[2];       // the code is enough
-        *untrusted = client.lastError(text, sizeof(text)) == MBEDTLS_ERR_X509_CERT_VERIFY_FAILED;
+        *untrusted = free_before >= notify::TLS_HANDSHAKE_NEEDED &&
+                     client.lastError(text, sizeof(text)) == MBEDTLS_ERR_X509_CERT_VERIFY_FAILED;
         error = reach_message("GitHub", code, client, free_before, block_before);
     } else if(code != 200){
         error = "GitHub answered " + String(code);
@@ -183,6 +185,8 @@ void run_check(){
 
 void check_task(void* pvParameters){
     run_check();
+    Serial.printf("Update check: %u of %u bytes of stack never used\n",
+                  (unsigned)uxTaskGetStackHighWaterMark(NULL), (unsigned)CHECK_STACK_SIZE);
     check_running = false;
     vTaskDelete(NULL);
 }

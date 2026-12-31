@@ -344,7 +344,7 @@ void test_reach_error(){
 void test_reach_error_when_the_handshake_ran_out_of_memory(){
     char out[200];
     reach_error(out, sizeof(out), "GitHub", "connection refused", true, true, 64 * 1024, 33 * 1024);
-    TEST_ASSERT_EQUAL_STRING("Couldn't reach GitHub: not enough memory for a secure connection "
+    TEST_ASSERT_EQUAL_STRING("Couldn't reach GitHub: the secure connection failed, probably too little memory "
                              "(64 KB free, biggest block 33 KB)", out);
 
     // The same memory, but the server never answered: that is the network

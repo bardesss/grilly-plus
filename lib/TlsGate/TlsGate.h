@@ -26,7 +26,8 @@ private:
 };
 
 // Whether the server answered but the handshake failed, after a request that returned an error. The
-// HTTP client calls both a refused connection. Never getting to the handshake is -1 or 0.
+// HTTP client calls both a refused connection. Never getting to the handshake, and a
+// handshake that got no answer in time, are -1 or 0.
 bool handshake_failed(WiFiClientSecure& client);
 
 }  // namespace tls

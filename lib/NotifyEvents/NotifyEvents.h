@@ -103,8 +103,8 @@ const int TIMER_PUSHOVER_PRIORITY = 1;
 // tell "out of memory" apart from a server that really refused the connection.
 const size_t TLS_HEAP_NEEDED  = 48 * 1024;
 const size_t TLS_BLOCK_NEEDED = 20 * 1024;
-// A handshake that started and then failed with less than this ran out of memory: the certificates
-// come on top of the buffers. GitHub's takes 51 to 61 KB, and WiFi needs some meanwhile (issue 113).
+// A handshake that started and then failed with less than this probably ran out of memory: the
+// certificates come on top of the buffers. GitHub's takes 51 to 61 KB, and WiFi needs some meanwhile (issue 113).
 const size_t TLS_HANDSHAKE_NEEDED = 72 * 1024;
 
 // Why a service couldn't be reached: reason is what the HTTP client said ("connection refused"),
