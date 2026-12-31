@@ -1,10 +1,15 @@
 # Changelog (firmware only)
 
-## 2026-12-28
-Set up a probe before you plug it in. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
+## Unreleased
 
 ### Firmware
 - The firmware file now says which device it is for, and the grill refuses a file made for another one. Older Grilly+ releases, which don't say it, can still be installed
+
+### App
+- When the grill refuses a firmware file, the app now says why instead of "Could not save"
+
+## 2026-12-28
+Set up a probe before you plug it in. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 
 ### App
 - Back closes the probe editor and stays on the Grill page. It used to change the page behind the open editor
