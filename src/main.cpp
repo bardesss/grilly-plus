@@ -19,6 +19,7 @@
 #include "Resume.h"
 #include "ResumeStore.h"
 #include "LowBattery.h"
+#include "OffDrain.h"
 #include "Preferences.h"
 #include "Website.h"
 #include "Web.h"
@@ -50,6 +51,14 @@ void print_memory();
 void restore_resume_flags();
 void save_resume_now();
 
+// Survives deep sleep, so it can count what happens while the grill is off
+RTC_DATA_ATTR off_drain::Record off_record;
+
+// The last step before power.shutdown() when a running grill switches off
+void record_switch_off(){
+    off_drain::switched_off(off_record, time(nullptr), grill::battery_percentage, grill::battery_millivolts);
+}
+
 void setup() {
 
     // ***********************************
@@ -58,6 +67,15 @@ void setup() {
 
     Serial.begin(115200); // Initialize serial communication at 115200 bits per second
     // delay(5000);          // Give serial monitor time to catch up
+
+    // As early as possible after a wake: the fuel gauge may still have the average current of the sleep
+    bool woke_up = esp_reset_reason() == ESP_RST_DEEPSLEEP;
+    uint32_t woke_at_s = time(nullptr);
+    off_drain::Reading wake_reading;
+    if(woke_up){
+        battery.init();
+        wake_reading = battery.read_drain();
+    }
 
     // Guards the Strings shared between tasks, must exist before the first task starts
     create_shared_lock();
@@ -140,8 +158,18 @@ void setup() {
         }
 
         if(millis_pressed < bootup_press_time){
+            if(woke_up){ off_drain::false_wake(off_record, woke_at_s, millis()); }
+            else       { off_drain::switched_off(off_record, time(nullptr), -1, 0); }   // battery not read yet
             power.shutdown();
         }
+    }
+
+    if(woke_up){
+        grill::off_report = off_drain::started(off_record, woke_at_s, wake_reading);
+        const off_drain::Report& report = grill::off_report;
+        Serial.printf("Off for %u s: %u false wakes (%u ms awake), %d%% %u mV -> %d%% %u mV, %d mA at wake, %d uA average\n",
+                      report.off_s, report.false_wakes, report.awake_ms, report.off_percentage, report.off_millivolts,
+                      report.wake.percentage, report.wake.millivolts, report.wake.current_ma, report.average_ua);
     }
 
     // An install from GitHub asked for a restart into the update mode. It runs before any other task
@@ -684,6 +712,7 @@ void task_powerbutton(void* pvParameters) {
                 Serial.println("Button pressed 3-10 seconds");
                 save_resume_now();
                 config::config_helper.save_off_reason("button");
+                record_switch_off();
                 power.shutdown();
             }
             else if (millis_pressed > long_press_time) {
@@ -1109,6 +1138,7 @@ void task_battery(void* pvParameters) {
             grill::buzzer.beep(3, 300);
             save_resume_now();
             config::config_helper.save_off_reason("low_battery");
+            record_switch_off();
             power.shutdown();
         }
 

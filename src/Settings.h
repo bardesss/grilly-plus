@@ -218,6 +218,7 @@ namespace grill{
 
     const char* last_reset_reason       = "unknown";
     char last_off_reason[16]            = "";
+    off_drain::Report off_report;
 
     // ***********************************
     // * Buzzer
