@@ -252,18 +252,12 @@ const Format = (() => {
     return "ready in ~" + (hours > 0 ? hours + "h " + (minutes % 60) + "m" : minutes + "m");
   }
 
-  function emptySockets(ids) {
-    if (ids.length === 0) return "";
-    const sorted = [...ids].sort((a, b) => a - b);
-    const parts = [];
-    let start = sorted[0];
-    let previous = sorted[0];
-    for (const id of sorted.slice(1).concat([null])) {
-      if (id === previous + 1) { previous = id; continue; }
-      parts.push(start === previous ? String(start) : start + "–" + previous);
-      start = previous = id;
-    }
-    return (ids.length === 1 ? "Socket " : "Sockets ") + parts.join(", ") + " empty";
+  function socketSetup(probe) {
+    const mode = alarmMode(probe);
+    if (mode === "off") return { ready: false, name: "", alarm: "", label: "Set up probe " + probe.probe_id };
+    const alarm = alarmLabel(probe);
+    const spoken = mode === "range" ? "range " + alarm : "target " + Math.round(probe.target_temperature) + "°";
+    return { ready: true, name: probe.name, alarm, label: "Set up probe " + probe.probe_id + ": " + probe.name + ", " + spoken };
   }
 
   function changedFields(original, current) {
@@ -312,7 +306,7 @@ const Format = (() => {
   }
 
   return { readyAt, offlineText, isOffline, restartExpected, clockDue, progressNote, alarmMessage, alarmMessages, muteText, timerLeft, timerMessage, stepNote, countdown, checkedAgo, updateStatus, settingsUpdateLine, unitSymbol, number, temperature, signal, battery, batteryDiagnostics, memoryText, resetReasonText,
-           offReasonText, resumeText, alarmMode, rangeStart, probeStatus, alarmLabel, duration, pluggedIn, lowHigh, ago, eta, emptySockets, changedFields, editorPreview };
+           offReasonText, resumeText, alarmMode, rangeStart, probeStatus, alarmLabel, duration, pluggedIn, lowHigh, ago, eta, socketSetup, changedFields, editorPreview };
 })();
 
 if (typeof module === "object" && module.exports) module.exports = Format;

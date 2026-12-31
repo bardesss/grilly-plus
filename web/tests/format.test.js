@@ -78,12 +78,17 @@ test("ago formats now and durations in the past", () => {
   assert.equal(Format.ago(7800), "2h 10m ago");
 });
 
-test("empty sockets are grouped into ranges", () => {
-  assert.equal(Format.emptySockets([]), "");
-  assert.equal(Format.emptySockets([8]), "Socket 8 empty");
-  assert.equal(Format.emptySockets([4, 5, 6, 7, 8]), "Sockets 4–8 empty");
-  assert.equal(Format.emptySockets([2, 4, 5, 6, 7, 8]), "Sockets 2, 4–8 empty");
-  assert.equal(Format.emptySockets([1, 3]), "Sockets 1, 3 empty");
+test("an empty socket shows its number, or what is set up for it", () => {
+  const probe = { probe_id: 4, name: "Pork", target_temperature: 90, minimum_temperature: 0, connected: false };
+  assert.deepEqual(Format.socketSetup(probe), { ready: true, name: "Pork", alarm: "→ 90°", label: "Set up probe 4: Pork, target 90°" });
+  assert.deepEqual(Format.socketSetup({ ...probe, name: "Pit", target_temperature: 121, minimum_temperature: 107 }),
+    { ready: true, name: "Pit", alarm: "107–121°", label: "Set up probe 4: Pit, range 107–121°" });
+});
+
+test("an empty socket without an alarm shows only its number, also with a name", () => {
+  const probe = { probe_id: 5, name: "Probe 5", target_temperature: 0, minimum_temperature: 0, connected: false };
+  assert.deepEqual(Format.socketSetup(probe), { ready: false, name: "", alarm: "", label: "Set up probe 5" });
+  assert.deepEqual(Format.socketSetup({ ...probe, name: "Brisket" }), { ready: false, name: "", alarm: "", label: "Set up probe 5" });
 });
 
 test("eta formats the time to target and hides unknown", () => {

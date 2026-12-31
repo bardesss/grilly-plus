@@ -1,12 +1,14 @@
-// Grill view: one card per connected probe in socket order. Tapping a card opens the probe editor.
+// Grill view: one card per connected probe in socket order, and a button per empty socket. Both open the
+// probe editor, so a probe can be set up before it is plugged in.
 (() => {
   const GRAPH_WIDTH = 240;   // viewBox units, the svg stretches to the card width
   const GRAPH_HEIGHT = 46;
 
   let list;
-  let emptyLine;
+  let sockets, socketList;
   let noProbes, connecting;
   const cards = {};   // probe_id -> card element
+  const socketButtons = {};   // probe_id -> button of an empty socket
 
   function createCard(id) {
     const card = document.createElement("button");
@@ -132,29 +134,67 @@
     if (card.getAttribute("aria-label") !== label) card.setAttribute("aria-label", label);   // a rewrite every second gets announced again
   }
 
+  function createSocketButton(id) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "socket-button";
+    button.dataset.probe = String(id);
+    button.addEventListener("click", () => {
+      if (typeof Editor !== "undefined") Editor.open(id, button);
+    });
+    return button;
+  }
+
+  function fillSocketButton(button, probe) {
+    const setup = Format.socketSetup(probe);
+    const key = setup.label + "|" + (probe.type_icon || "");
+    if (button.dataset.key === key) return;
+    button.dataset.key = key;
+    button.setAttribute("aria-label", setup.label);
+    button.classList.toggle("ready", setup.ready);
+    const number = document.createElement("span");
+    number.className = "socket-number";
+    number.textContent = probe.probe_id + (setup.ready ? " ·" : "");
+    button.replaceChildren(number);
+    if (!setup.ready) return;
+    const icon = Food.icon(probe.type_icon);
+    if (icon) button.append(icon);
+    const name = document.createElement("span");
+    name.className = "socket-name";
+    name.textContent = setup.name;
+    const alarm = document.createElement("span");
+    alarm.className = "socket-alarm";
+    alarm.textContent = setup.alarm;
+    button.append(name, alarm);
+  }
+
+  // One element per probe in socket order. Elements are kept between polls, and only moved when their
+  // position changed: moving a focused element would drop focus
+  function sync(parent, elements, probes, create, update) {
+    Object.keys(elements).forEach((id) => {
+      if (!probes.some((probe) => String(probe.probe_id) === id)) {
+        elements[id].remove();
+        delete elements[id];
+      }
+    });
+    probes.forEach((probe, index) => {
+      let el = elements[probe.probe_id];
+      if (!el) el = elements[probe.probe_id] = create(probe.probe_id);
+      if (parent.children[index] !== el) parent.insertBefore(el, parent.children[index] || null);
+      update(el, probe);
+    });
+  }
+
   function render(status) {
     connecting.hidden = true;
     const connected = status.probes.filter((probe) => probe.connected);
-    const empty = status.probes.filter((probe) => !probe.connected).map((probe) => probe.probe_id);
+    const empty = status.probes.filter((probe) => !probe.connected);
 
-    Object.keys(cards).forEach((id) => {
-      if (!connected.some((probe) => String(probe.probe_id) === id)) {
-        cards[id].remove();
-        delete cards[id];
-      }
-    });
-
-    connected.forEach((probe, index) => {
-      let card = cards[probe.probe_id];
-      if (!card) card = cards[probe.probe_id] = createCard(probe.probe_id);
-      // Only move a card when its position changed, moving a focused element would drop focus
-      if (list.children[index] !== card) list.insertBefore(card, list.children[index] || null);
-      fill(card, probe, status.temperature_unit);
-    });
+    sync(list, cards, connected, createCard, (card, probe) => fill(card, probe, status.temperature_unit));
+    sync(socketList, socketButtons, empty, createSocketButton, fillSocketButton);
 
     noProbes.hidden = connected.length > 0;
-    emptyLine.hidden = connected.length === 0 || empty.length === 0;
-    emptyLine.textContent = Format.emptySockets(empty);
+    sockets.hidden = empty.length === 0;
   }
 
   function mount(el) {
@@ -163,10 +203,12 @@
       '<p class="connecting">Connecting to the grill…</p>' +
       '<div class="timer-row"></div>' +
       '<div class="probe-list"></div>' +
-      '<p class="empty-sockets"></p>' +
-      '<div class="card no-probes" hidden><p>Plug in a probe</p></div>';
+      '<div class="card no-probes" hidden><p>Plug in a probe</p></div>' +
+      '<section class="empty-sockets" aria-labelledby="empty-sockets-title" hidden>' +
+      '<h2 id="empty-sockets-title">Empty sockets · tap to set up</h2><div class="socket-list"></div></section>';
     list = el.querySelector(".probe-list");
-    emptyLine = el.querySelector(".empty-sockets");
+    sockets = el.querySelector(".empty-sockets");
+    socketList = el.querySelector(".socket-list");
     noProbes = el.querySelector(".no-probes");
     connecting = el.querySelector(".connecting");
     if (typeof Timers !== "undefined") Timers.mount(el.querySelector(".timer-row"));

@@ -115,6 +115,10 @@ bool connect_to_wifi()
     Serial.println("");
 
     Serial.printf("Connecting to wifi SSID: %s \n", wifi_ssid.c_str());
+    // Several access points can share the ssid. The default fast scan joins the first one it finds,
+    // scan all channels and join the strongest instead. WiFi.reconnect() keeps using this too.
+    WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+    WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
     WiFi.begin(wifi_ssid.c_str(), wifi_password.c_str());
 
     unsigned long startAttempt = millis();

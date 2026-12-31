@@ -1,12 +1,15 @@
 # Changelog (firmware only)
 
-## Unreleased
+## 2026-12-28
+Set up a probe before you plug it in. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 
 ### Firmware
 - The firmware file now says which device it is for, and the grill refuses a file made for another one. Older Grilly+ releases, which don't say it, can still be installed
 
 ### App
 - Back closes the probe editor and stays on the Grill page. It used to change the page behind the open editor
+- Set up a probe before you plug it in: every empty socket on the Grill page is now a button that opens the probe editor. A socket with a target or range shows its name and alarm
+- A long probe name no longer stretches the cards on the Grill page past the edge
 
 ## 2026-12-21.1
 A better time to target, and a saved cook that a wrong clock can't throw away. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.

@@ -17,6 +17,44 @@ Grilly+ is a fork of [Free-Grilly](https://github.com/epiecs/free-grilly) by [Ep
 > [!WARNING]
 > Grilly+ is unofficial firmware, not made or endorsed by GrillEye® / G&C. Flashing it is at your own risk and voids any remaining warranty. Read the [full disclaimer](#disclaimer) first.
 
+> [!TIP]
+> **No Grilleye Max?** You can try to [build your own](#build-your-own-concept). It's a concept that nobody has built yet, so you could be the first.
+
+## Contents
+
+- [Why Grilly+](#why-grilly)
+- [See it in action](#see-it-in-action)
+- [Features](#features)
+  - [On the grill](#on-the-grill)
+  - [In the web app](#in-the-web-app)
+  - [Updates and security](#updates-and-security)
+  - [Connectivity](#connectivity)
+- [Getting started](#getting-started)
+  - [1. Install Grilly+](#1-install-grilly)
+  - [2. Connect it to your WiFi](#2-connect-it-to-your-wifi)
+- [Using the grill](#using-the-grill)
+  - [The button](#the-button)
+  - [Timers](#timers)
+  - [Steps](#steps)
+  - [Restarts](#restarts)
+  - [Probes and alarms](#probes-and-alarms)
+- [Updating the firmware](#updating-the-firmware)
+  - [From GitHub (recommended)](#from-github-recommended)
+  - [From a file](#from-a-file)
+- [Admin password](#admin-password)
+  - [Forgot the admin password?](#forgot-the-admin-password)
+- [Supported probes](#supported-probes)
+- [Integrations](#integrations)
+  - [REST API](#rest-api)
+  - [MQTT](#mqtt)
+  - [Home Assistant](#home-assistant)
+  - [Opengrill (experimental)](#opengrill-experimental)
+- [Development](#development)
+- [Build your own (concept)](#build-your-own-concept)
+- [Contributing](#contributing)
+- [Built with AI](#built-with-ai)
+- [Disclaimer](#disclaimer)
+
 ---
 
 ## Why Grilly+
@@ -63,21 +101,6 @@ Grilly+ is a fork of [Free-Grilly](https://github.com/epiecs/free-grilly) by [Ep
 
 ---
 
-## Contents
-
-- [Features](#features)
-- [Getting started](#getting-started)
-- [Using the grill](#using-the-grill)
-- [Updating the firmware](#updating-the-firmware)
-- [Admin password](#admin-password)
-- [Supported probes](#supported-probes)
-- [Integrations: API, MQTT, Home Assistant](#integrations)
-- [Development](#development)
-- [Build your own (concept)](#build-your-own-concept)
-- [Contributing](#contributing)
-- [Built with AI](#built-with-ai)
-- [Disclaimer](#disclaimer)
-
 ## Features
 
 ### On the grill
@@ -90,6 +113,7 @@ Grilly+ is a fork of [Free-Grilly](https://github.com/epiecs/free-grilly) by [Ep
 
 ### In the web app
 - **Dashboard** with a card per connected probe: temperature, a graph of the whole cook with a dot at the current reading, the target line (labelled) or range band, and "ready in ~1h 20m". With a time to target, a dotted forecast runs from now up to the target and ends at the clock time it'll be ready.
+- **Set up probes before you plug them in:** tap an empty socket under the cards to give it a name and a target. The socket shows what is set up for it, and the grill uses it as soon as the probe is in.
 - **Food presets:** pick steak medium-rare, pulled pork, chicken breast or one of about 20 other foods, and the target fills in. Safe temperatures follow the USDA. Add your own (also ranges, like your smoker's sweet spot), and hide the ones you never use.
 - **Food icons** on the cards and on the grill's screen, so you see at a glance which probe is in the chicken.
 - **Probe editor:** name, alarm (off / target / range) with large steppers, probe type, calibration offset, and a large chart with temperature labels, a "30 min / Whole cook" switch, **Download CSV** and **Clear history**.
