@@ -170,11 +170,11 @@
     else if (!(target >= 1 && target <= max)) problem = "The target should be 1 to " + max + Format.unitSymbol(u);
     else if (minimum && !(minimum >= 1 && minimum < target)) problem = "The minimum should be below the target";
     else if (!(Number.isInteger(rest) && rest >= 0 && rest <= 180)) problem = "The rest time should be 0 to 180 minutes";
-    else if (!minimum && stepRows.get().some((step) => step.temperature >= target)) problem = "Steps should be below the target";
     if (problem) {
       Controls.showNote(note, "error", new Error(problem));
       return;
     }
+    // Leaves out steps at or above the target, as their hint in the form says
     const preset = Presets.make({ name: inputs.name.value, group: inputs.group.value, type: inputs.type.value, target, minimum, rest, steps: stepRows.get(), unit: u });
     const list = Presets.get().presets;
     if (editing >= 0) list[editing] = preset; else list.push(preset);
@@ -221,6 +221,7 @@
       unit,
       onChange: () => {},     // read when the form is saved
       onError: (message) => Controls.showNote(note, "error", new Error(message)),
+      skippedHint: "Not below the target, so it won't be saved",
     });
     inputs.target.addEventListener("input", () => stepRows.setTarget(Number(inputs.target.value) || 0));
     inputs.minimum.addEventListener("input", () => { stepsGroup.hidden = inputs.minimum.value !== "" && Number(inputs.minimum.value) > 0; });

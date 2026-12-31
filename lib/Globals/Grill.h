@@ -6,6 +6,7 @@
 #include "History.h"
 #include "Timers.h"
 #include "ProbeSteps.h"
+#include "OffDrain.h"
 
 class Probe;
 class Buzzer;
@@ -50,6 +51,8 @@ namespace grill {
     // Reason the device was last switched off deliberately, loaded from NVS at boot and kept until
     // the next deliberate off. "" = unknown. See GrillConfig::save_off_reason.
     extern char last_off_reason[16];
+    // What happened to the battery while the grill was off, set once at boot
+    extern off_drain::Report off_report;
 
     extern Probe probe_1;
     extern Probe probe_2;

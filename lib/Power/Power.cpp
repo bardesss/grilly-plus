@@ -117,6 +117,27 @@ bool bat::read_battery(void) {
 }
 
 
+off_drain::Reading bat::read_drain(void) {
+	off_drain::Reading reading;
+	uint16_t current    = 0;
+	uint16_t percentage = 0;
+	uint16_t millivolts = 0;
+	uint16_t capacity   = 0;
+
+	// The current first: the gauge may replace the value from the sleep soon after the wake
+	if (!readWord(BAT_CURRENT_AVG, current) || !readWord(BAT_SOC_FILTERED, percentage) || percentage > 100
+	    || !readWord(BAT_VOLTAGE, millivolts) || !readWord(BAT_FULL_CAPACITY, capacity)) {
+		return reading;
+	}
+
+	reading.ok           = true;
+	reading.current_ma   = (int16_t)current;
+	reading.percentage   = percentage;
+	reading.millivolts   = millivolts;
+	reading.capacity_mah = capacity;
+	return reading;
+}
+
 // ----------------------------------------------------------------------------------------------- //
 
 uint16_t bat::flags(void) {

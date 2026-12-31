@@ -3,9 +3,16 @@
 ## Unreleased
 
 ### Firmware
+- Checking for updates works again on grills that said "Couldn't reach GitHub (connection refused)". GitHub's new certificates take more memory than those grills had left. A grill with this problem can't get this fix from GitHub: install it once from a file
+- MQTT and Opengrill take less memory when you don't use them, which leaves more for GitHub and notifications. After switching one off, restart the grill to free all of it
+- When a secure connection fails, the grill says when too little memory is the likely cause
+- When several access points share your WiFi name, the grill now connects to the one with the strongest signal. It used to take the first one it found. It still chooses only when it connects, so it doesn't switch while connected
+- "Wrap now" and other step alerts can no longer come back for a short time when the grill has been on for 49.7 days
+- `GET /api/grill` shows what the battery did while the grill was off (`off_drain`): how long it was off, how often it woke up by itself and how much charge it used. It helps to find out why a grill runs empty while it is off
 - The firmware file now says which device it is for, and the grill refuses a file made for another one. Older Grilly+ releases, which don't say it, can still be installed
 
 ### App
+- Lowering the target of a food preset below one of its steps no longer blocks saving. The form says the step won't be saved, and leaves it out
 - When the grill refuses a firmware file, the app now says why instead of "Could not save"
 
 ## 2026-12-28

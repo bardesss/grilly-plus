@@ -202,6 +202,12 @@ bool StepAlerts::page(uint32_t now, uint8_t* probe, uint8_t* step, int* more) co
     return true;
 }
 
+void StepAlerts::expire(uint32_t now){
+    for(uint8_t i = 0; i < PROBES; i++){
+        if(alerts_[i].active && now - alerts_[i].at_ms > ALERT_MS){ alerts_[i].active = false; }
+    }
+}
+
 void StepAlerts::clear(){
     for(uint8_t i = 0; i < PROBES; i++){ alerts_[i].active = false; }
 }

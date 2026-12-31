@@ -176,6 +176,7 @@ constexpr uint32_t TLS_TURN_WAIT_MS = 60000;    // an update check takes 5 to 15
 
 struct Reach {
     bool   secure        = false;
+    bool   handshake_failed = false;
     size_t free_heap     = 0;
     size_t largest_block = 0;
 };
@@ -207,6 +208,7 @@ int post_json_now(const String& url, const String& bearer, const String& payload
     if(!bearer.isEmpty()){ http.addHeader("Authorization", "Bearer " + bearer); }
 
     int status = http.POST(payload);
+    if(status < 0){ reach->handshake_failed = reach->secure && tls::handshake_failed(secure); }
     // A refusal's answer, capped: a webhook can be any server
     // whatever Content-Length says (or a chunked answer without one): at most 1 KB, 2 s
     if(status >= 300){
@@ -238,7 +240,7 @@ int post_json(const String& url, const String& bearer, const String& payload, St
 String reach_message(const char* service, int status, const Reach& reach){
     char why[200];
     reach_error(why, sizeof(why), service, HTTPClient::errorToString(status).c_str(),
-                reach.secure, reach.free_heap, reach.largest_block);
+                reach.secure, reach.handshake_failed, reach.free_heap, reach.largest_block);
     return why;
 }
 

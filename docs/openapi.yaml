@@ -134,6 +134,56 @@ components:
             - update
             - low_battery
             - ""
+        off_drain:
+          type: object
+          description: >-
+            What happened to the battery the last time the grill was off. Only there after a start from
+            off with the button, not after an update, a crash or a first power-on.
+          properties:
+            off_s:
+              type: integer
+              example: 259200
+              description: How long the grill was off, in seconds
+            false_wakes:
+              type: integer
+              example: 0
+              description: How often the chip woke up and went back to sleep, for example after a short press
+            awake_ms:
+              type: integer
+              example: 0
+              description: Time awake in those wakes in milliseconds, without the boot loader
+            off_percentage:
+              type: integer
+              example: 65
+              description: "Battery % at switch-off, -1 = unknown"
+            off_millivolts:
+              type: integer
+              example: 3900
+              description: "Battery voltage at switch-off, 0 = unknown"
+            wake_read_ok:
+              type: boolean
+              example: true
+              description: If the fuel gauge answered at the start. The wake values and capacity are 0 when it did not.
+            wake_percentage:
+              type: integer
+              example: 61
+              description: Battery % at the start
+            wake_millivolts:
+              type: integer
+              example: 3870
+              description: Battery voltage at the start
+            wake_current_ma:
+              type: integer
+              example: -3
+              description: Average current right after waking, negative = discharging. May already include the start-up.
+            capacity_mah:
+              type: integer
+              example: 2000
+              description: Full charge capacity according to the fuel gauge
+            average_ua:
+              type: integer
+              example: 1111
+              description: "Average drain while off in microamps, from the drop in %. -1 = unknown"
         clock_known:
           type: boolean
           example: true

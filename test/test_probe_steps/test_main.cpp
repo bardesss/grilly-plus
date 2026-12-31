@@ -196,6 +196,26 @@ void test_alerts_page_and_card(){
     TEST_ASSERT_EQUAL_UINT8(0, probe);
 }
 
+// millis() starts again from 0 after 49.7 days: an alert that ran out must not come back then
+void test_expired_alert_stays_away_when_millis_wraps(){
+    StepAlerts a;
+    const uint32_t t0 = 1000;
+    uint8_t probe, which;
+    int more;
+    a.add(0, 1, t0);
+    a.expire(t0 + 15 * MINUTE);
+    TEST_ASSERT_EQUAL_INT(1, a.step_of(0, t0 + 15 * MINUTE));
+    a.expire(t0 + 15 * MINUTE + 1);
+    TEST_ASSERT_EQUAL_INT(-1, a.step_of(0, t0 + 1));     // the same millis() again, 49.7 days later
+    TEST_ASSERT_FALSE(a.page(t0 + 1, &probe, &which, &more));
+
+    // An alert from just before the wrap runs its full time
+    const uint32_t late = 0xFFFFFFFF - MINUTE;
+    a.add(2, 0, late);
+    a.expire(late + 10 * MINUTE);
+    TEST_ASSERT_EQUAL_INT(0, a.step_of(2, late + 10 * MINUTE));
+}
+
 void test_restore_done_mask(){
     StepList s = make({{74, "Wrap"}, {82, "Spritz"}});
     s.update(true, true, 60, 95);
@@ -253,5 +273,6 @@ int main(int argc, char** argv){
     RUN_TEST(test_serialize_and_parse_round_trip);
     RUN_TEST(test_parse_rejects_garbage);
     RUN_TEST(test_alerts_page_and_card);
+    RUN_TEST(test_expired_alert_stays_away_when_millis_wraps);
     return UNITY_END();
 }

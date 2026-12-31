@@ -23,7 +23,7 @@ test("a third step goes 5 below the lowest one, not on top of it", () => {
 const FakeDom = require("./fakedom.js");
 global.Format = require("../js/format.js");
 
-function widget(steps, target) {
+function widget(steps, target, extra) {
   FakeDom.install();
   const container = document.createElement("div");
   document.body.append(container);
@@ -33,6 +33,7 @@ function widget(steps, target) {
     unit: () => "celcius",
     onChange: (list) => saved.push(list),
     onError: (message) => errors.push(message),
+    ...extra,
   });
   rows.set(steps, target);
   const rowEls = () => container.querySelectorAll(".step-row");
@@ -90,6 +91,16 @@ test("a step the target dropped below shows as skipped, and can still be removed
   assert.ok(!w.row("Wrap").classList.contains("ignored"));
   w.rows.setTarget(95);
   assert.ok(!w.row("Spritz").classList.contains("ignored"));
+});
+
+test("the hint of a skipped step can be replaced: a preset leaves the step out when it's saved", () => {
+  const steps = [{ action: "Spritz", temperature: 82 }];
+  const probe = widget(steps, 80);
+  assert.equal(probe.row("Spritz").querySelector(".step-hint").textContent, "Above the target, so it's skipped");
+  const preset = widget(steps, 80, { skippedHint: "Not saved" });
+  const hint = preset.row("Spritz").querySelector(".step-hint");
+  assert.equal(hint.textContent, "Not saved");
+  assert.equal(hint.hidden, false);
 });
 
 test("+ Add a step without a target yet starts at the usual 75 (167 °F), not at 1", () => {
