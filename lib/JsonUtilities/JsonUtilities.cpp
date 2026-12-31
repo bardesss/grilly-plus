@@ -273,6 +273,21 @@ void JsonUtilities::load_json_status(char *buffer){
     jsondoc["heap_min_free"]      = ESP.getMinFreeHeap();
     jsondoc["last_reset_reason"]  = grill::last_reset_reason;
     jsondoc["last_off_reason"]    = grill::last_off_reason;
+    if(grill::off_report.valid){
+        const off_drain::Report& report = grill::off_report;
+        JsonObject off = jsondoc["off_drain"].to<JsonObject>();
+        off["off_s"]           = report.off_s;
+        off["false_wakes"]     = report.false_wakes;
+        off["awake_ms"]        = report.awake_ms;
+        off["off_percentage"]  = report.off_percentage;
+        off["off_millivolts"]  = report.off_millivolts;
+        off["wake_read_ok"]    = report.wake.ok;
+        off["wake_percentage"] = report.wake.percentage;
+        off["wake_millivolts"] = report.wake.millivolts;
+        off["wake_current_ma"] = report.wake.current_ma;
+        off["capacity_mah"]    = report.wake.capacity_mah;
+        off["average_ua"]      = report.average_ua;
+    }
     jsondoc["clock_known"]        = grill::clock_known();
     jsondoc["resumed_off_s"]      = (int32_t)grill::resumed_off_s;
     jsondoc["wifi_connected"]     = grill::wifi_connected;
