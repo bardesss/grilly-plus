@@ -29,6 +29,7 @@ namespace {
 const char* const API_URL = "https://api.github.com/repos/bardesss/grilly-plus/releases/latest";
 
 constexpr uint32_t TASK_STACK_SIZE       = 16384;    // TLS needs ~6 KB of stack (measured), the default stacks are too small
+constexpr uint32_t CHECK_STACK_SIZE      = 12288;    // like a notification: the check has less memory than the update mode
 constexpr uint32_t TICK_INTERVAL_MS      = 1000;     // tick() runs every webserver loop, the schedule only needs seconds
 constexpr uint32_t FIRST_CHECK_DELAY_MS  = 30000;    // after WiFi connects, so the boot has settled
 constexpr uint32_t CHECK_INTERVAL_MS     = 24UL * 60 * 60 * 1000;
@@ -85,8 +86,8 @@ void load_install_error(){
     }
 }
 
-void prepare_http(WiFiClientSecure& client, HTTPClient& http, const String& version){
-    client.setCACert(GITHUB_ROOTS);     // never setInsecure(): an update must come from GitHub
+void prepare_http(WiFiClientSecure& client, HTTPClient& http, const String& version, const char* roots){
+    client.setCACert(roots);            // never setInsecure(): an update must come from GitHub
     client.setTimeout(15);              // seconds
     http.useHTTP10(true);               // no chunked encoding, so the body is a plain stream
     http.setTimeout(15000);
@@ -97,10 +98,10 @@ void prepare_http(WiFiClientSecure& client, HTTPClient& http, const String& vers
 // handshake that can't get its memory is reported as a refused connection too, which sent a tester
 // looking at his network (issue #85). The figures are read before the attempt, because mbedTLS gives
 // its buffers back when the handshake fails.
-String reach_message(const char* what, int code, size_t free_heap, size_t largest_block){
+String reach_message(const char* what, int code, WiFiClientSecure& client, size_t free_heap, size_t largest_block){
     char why[200];
     notify::reach_error(why, sizeof(why), what, HTTPClient::errorToString(code).c_str(), true,
-                        free_heap, largest_block);
+                        tls::handshake_failed(client), free_heap, largest_block);
     return why;
 }
 
@@ -108,12 +109,13 @@ String reach_message(const char* what, int code, size_t free_heap, size_t larges
 // * Check
 // ***********************************
 
-// Fetches the latest release into out. "" when it worked, otherwise why not.
-String fetch_latest(ghupdate::Release& out){
+// Fetches the latest release into out. "" when it worked, otherwise why not. *untrusted: GitHub's
+// certificate didn't check out against these roots.
+String fetch_latest_with(const char* roots, ghupdate::Release& out, bool* untrusted){
     tls::Turn turn("Update check", 60000);    // a notification may be connecting; before client, so it's given back last
     WiFiClientSecure client;    // declared before http, so http is destroyed first
     HTTPClient http;
-    prepare_http(client, http, current_version());
+    prepare_http(client, http, current_version(), roots);
 
     if(!http.begin(client, API_URL)){ return "Couldn't reach GitHub"; }
     http.addHeader("Accept", "application/vnd.github+json");
@@ -123,7 +125,9 @@ String fetch_latest(ghupdate::Release& out){
     size_t block_before = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
     int code = http.GET();
     if(code < 0){
-        error = reach_message("GitHub", code, free_before, block_before);
+        char text[2];       // the code is enough
+        *untrusted = client.lastError(text, sizeof(text)) == MBEDTLS_ERR_X509_CERT_VERIFY_FAILED;
+        error = reach_message("GitHub", code, client, free_before, block_before);
     } else if(code != 200){
         error = "GitHub answered " + String(code);
     } else {
@@ -141,6 +145,16 @@ String fetch_latest(ghupdate::Release& out){
     }
     http.end();
     return error;
+}
+
+// Tries the roots GitHub uses now first, the full list takes more memory than some grills have left
+String fetch_latest(ghupdate::Release& out){
+    bool untrusted = false;
+    const char* now = strstr(GITHUB_ROOTS, GITHUB_ROOTS_NOW_MARKER);
+    String error = fetch_latest_with(now != nullptr ? now : GITHUB_ROOTS, out, &untrusted);
+    if(!untrusted){ return error; }
+    Serial.println("Update check: trying again with all root certificates");
+    return fetch_latest_with(GITHUB_ROOTS, out, &untrusted);
 }
 
 // Kept apart from check_task so its locals are destroyed before vTaskDelete, which never returns
@@ -266,7 +280,8 @@ String write_stream(HTTPClient& http){
 String download(){
     WiFiClientSecure client;    // declared before http, so http is destroyed first
     HTTPClient http;
-    prepare_http(client, http, current_version());
+    // All roots: the redirect goes to another host, which can have another one. The update mode has the memory.
+    prepare_http(client, http, current_version(), GITHUB_ROOTS);
     http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);     // github.com redirects to release-assets
 
     if(!http.begin(client, job.url)){ return "Download failed (bad address)"; }
@@ -276,7 +291,7 @@ String download(){
     size_t block_before = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
     int code = http.GET();
     if(code < 0){
-        error = reach_message("the download", code, free_before, block_before);
+        error = reach_message("the download", code, client, free_before, block_before);
     } else if(code != 200){
         error = "Download failed (HTTP " + String(code) + ")";
     } else if(http.getSize() != (int)job.size){
@@ -361,7 +376,7 @@ void tick(){
     }
 
     // Created outside the lock, the new task takes it when it stores its result
-    if(xTaskCreatePinnedToCore(check_task, "UpdateCheck", TASK_STACK_SIZE, NULL, 1, NULL, 1) != pdPASS){
+    if(xTaskCreatePinnedToCore(check_task, "UpdateCheck", CHECK_STACK_SIZE, NULL, 1, NULL, 1) != pdPASS){
         SharedLock lock;    // the check state
         check_running = false;
         state         = "error";

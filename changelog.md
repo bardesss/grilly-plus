@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Firmware
+- Checking for updates works again on grills that said "Couldn't reach GitHub (connection refused)". GitHub's new certificates take more memory than those grills had left. A grill with this problem can't get this fix from GitHub: install it once from a file
+- MQTT and Opengrill only take memory when you use them, which leaves more for GitHub and notifications
+- When a secure connection fails because the memory runs out, the grill says so
 - When several access points share your WiFi name, the grill now connects to the one with the strongest signal. It used to take the first one it found. It still chooses only when it connects, so it doesn't switch while connected
 - "Wrap now" and other step alerts can no longer come back for a short time when the grill has been on for 49.7 days
 

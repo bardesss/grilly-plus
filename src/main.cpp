@@ -45,7 +45,7 @@ void task_powerbutton(void* pvParameters);
 void task_probes(void* pvParameters);
 void task_screen(void* pvParameters);
 void task_webserver(void* pvParameters);
-void task_stackmonitor(void* pvParameters);
+void print_memory();
 
 void restore_resume_flags();
 void save_resume_now();
@@ -215,9 +215,7 @@ void setup() {
     // * Launch NETWORK tasks
     // ***********************************
     xTaskCreatePinnedToCore(task_webserver, "Webserver", task::webserverStackSize, NULL, 1, &task::webserverTask, 1);
-    xTaskCreatePinnedToCore(task_mqtt, "Mqtt", task::mqttStackSize, NULL, 1, &task::mqttTask, 1);
-    xTaskCreatePinnedToCore(task_opengrill, "Opengrill", task::opengrillStackSize, NULL, 1, &task::opengrillTask, 1);
-    xTaskCreatePinnedToCore(task_stackmonitor, "StackMonitor", task::stackmonitorStackSize, NULL, 1, &task::stackmonitorTask, 1);
+    // MQTT and Opengrill are started by loop() once they have a server
 }
 
 // ***********************************
@@ -249,6 +247,39 @@ void task_webserver(void* pvParameters) {
 }
 
 // ***********************************
+// * MQTT and Opengrill, only when used
+// ***********************************
+
+// Each of these tasks holds 8 KB for its stack. Most grills use neither, and a secure connection to
+// GitHub or a notification service needs that memory (issue 113). Set by the task as its last step.
+volatile bool mqtt_stopped      = false;
+volatile bool opengrill_stopped = false;
+
+// Starts the task when it has a server, and cleans it up after it stopped. Only loop() calls this and
+// reads the handles, so a handle is never used after its task is gone.
+void run_when_used(TaskFunction_t function, const char* name, int stack_size, TaskHandle_t& handle,
+                   volatile bool& stopped, const String& server){
+    if(handle != NULL && stopped){
+        vTaskDelete(handle);
+        handle = NULL;
+    }
+    if(handle != NULL){ return; }
+
+    bool used;
+    {
+        SharedLock lock;    // a config:: String
+        used = server != "";
+    }
+    if(!used){ return; }
+
+    stopped = false;
+    if(xTaskCreatePinnedToCore(function, name, stack_size, NULL, 1, &handle, 1) != pdPASS){
+        handle = NULL;      // tried again on the next round
+        Serial.printf("Not enough memory to start %s\n", name);
+    }
+}
+
+// ***********************************
 // * Opengrill
 // ***********************************
 
@@ -256,9 +287,8 @@ void task_webserver(void* pvParameters) {
 constexpr unsigned long RECONNECT_DELAY_MIN_MS = 5000;
 constexpr unsigned long RECONNECT_DELAY_MAX_MS = 60000;
 
-void task_opengrill(void* pvParameters) {
-    Serial.println("Launching task :: Opengrill");
-    delay(5);   //Give FreeRtos a chance to properly schedule the task
+// Runs until the server is cleared. Kept apart from task_opengrill so its Strings are destroyed.
+void run_opengrill() {
 
     String opengrill_server = "";
     int opengrill_port = 1883;
@@ -302,7 +332,8 @@ void task_opengrill(void* pvParameters) {
             reconnect_delay_ms = RECONNECT_DELAY_MIN_MS;
 
             if(opengrill_server == ""){
-                Serial.println("Opengrill server not set, skipping Opengrill connection");
+                Serial.println("Opengrill server not set, stopping Opengrill");
+                return;
             }
         }
 
@@ -332,13 +363,20 @@ void task_opengrill(void* pvParameters) {
     }
 }
 
+void task_opengrill(void* pvParameters) {
+    Serial.println("Launching task :: Opengrill");
+    delay(5);   //Give FreeRtos a chance to properly schedule the task
+    run_opengrill();
+    opengrill_stopped = true;
+    vTaskSuspend(NULL);     // loop() deletes it
+}
+
 // ***********************************
 // * MQTT
 // ***********************************
 
-void task_mqtt(void* pvParameters) {
-    Serial.println("Launching task :: MQTT");
-    delay(5);   //Give FreeRtos a chance to properly schedule the task
+// Runs until the broker is cleared. Kept apart from task_mqtt so its Strings are destroyed.
+void run_mqtt() {
 
     String mqtt_broker = "";
     int mqtt_port = 1883;
@@ -392,7 +430,8 @@ void task_mqtt(void* pvParameters) {
             reconnect_delay_ms = RECONNECT_DELAY_MIN_MS;
 
             if(mqtt_broker == ""){
-                Serial.println("MQTT broker not set, skipping MQTT connection");
+                Serial.println("MQTT broker not set, stopping MQTT");
+                return;
             }
         }
 
@@ -420,6 +459,14 @@ void task_mqtt(void* pvParameters) {
 
         delay(50);
     }
+}
+
+void task_mqtt(void* pvParameters) {
+    Serial.println("Launching task :: MQTT");
+    delay(5);   //Give FreeRtos a chance to properly schedule the task
+    run_mqtt();
+    mqtt_stopped = true;
+    vTaskSuspend(NULL);     // loop() deletes it
 }
 
 // ***********************************
@@ -1111,51 +1158,47 @@ size_t get_task_stack_used(TaskHandle_t handle, size_t stackSizeBytes) {
     return stackSizeBytes - freeBytes;
 }
 
-void task_stackmonitor(void* pvParameters) {
-    Serial.println("Launching task :: STACK MONITOR");
-    delay(5);   //Give FreeRtos a chance to properly schedule the task
-
+// https://www.freertos.org/Why-FreeRTOS/FAQs/Memory-usage-boot-times-context#how-big-should-the-stack-be
+void print_memory() {
     size_t used = 0;
 
-    for (;;) {
-        // https://www.freertos.org/Why-FreeRTOS/FAQs/Memory-usage-boot-times-context#how-big-should-the-stack-be
+    Serial.println("|++++++++++++++ HEAP  +++++++++++++++|");
+    check_heap();
 
-        Serial.println("|++++++++++++++ HEAP  +++++++++++++++|");
-        check_heap();
+    Serial.println("|++++++++++++++ STACK +++++++++++++++|");
 
-        Serial.println("|++++++++++++++ STACK +++++++++++++++|");
+    used = get_task_stack_used(task::alarmTask, task::alarmStackSize);
+    printf("ALARM stack used: %u/%u\n", used, task::alarmStackSize);
 
-        used = get_task_stack_used(task::alarmTask, task::alarmStackSize);
-        printf("ALARM stack used: %u/%u\n", used, task::alarmStackSize);
+    used = get_task_stack_used(task::batteryTask, task::batteryStackSize);
+    printf("BATTERY stack used: %u/%u\n", used, task::batteryStackSize);
 
-        used = get_task_stack_used(task::batteryTask, task::batteryStackSize);
-        printf("BATTERY stack used: %u/%u\n", used, task::batteryStackSize);
-
+    if(task::mqttTask != NULL){
         used = get_task_stack_used(task::mqttTask, task::mqttStackSize);
         printf("MQTT stack used: %u/%u\n", used, task::mqttStackSize);
-
-        used = get_task_stack_used(task::powerbuttonTask, task::powerbuttonStackSize);
-        printf("POWERBUTTON stack used: %u/%u\n", used, task::powerbuttonStackSize);
-
-        used = get_task_stack_used(task::probesTask, task::probesStackSize);
-        printf("PROBES stack used: %u/%u\n", used, task::probesStackSize);
-
-        used = get_task_stack_used(task::screenTask, task::screenStackSize);
-        printf("SCREEN stack used: %u/%u\n", used, task::screenStackSize);
-
-        used = get_task_stack_used(task::webserverTask, task::webserverStackSize);
-        printf("WEBSERVER stack used: %u/%u\n", used, task::webserverStackSize);
-
-        used = get_task_stack_used(task::stackmonitorTask, task::stackmonitorStackSize);
-        printf("STACKMONITOR stack used: %u/%u\n", used, task::stackmonitorStackSize);
-
-        delay(5000);
     }
+
+    used = get_task_stack_used(task::powerbuttonTask, task::powerbuttonStackSize);
+    printf("POWERBUTTON stack used: %u/%u\n", used, task::powerbuttonStackSize);
+
+    used = get_task_stack_used(task::probesTask, task::probesStackSize);
+    printf("PROBES stack used: %u/%u\n", used, task::probesStackSize);
+
+    used = get_task_stack_used(task::screenTask, task::screenStackSize);
+    printf("SCREEN stack used: %u/%u\n", used, task::screenStackSize);
+
+    used = get_task_stack_used(task::webserverTask, task::webserverStackSize);
+    printf("WEBSERVER stack used: %u/%u\n", used, task::webserverStackSize);
 }
 
-
-
+// The Arduino loop has its own task and stack, so the small chores run here instead of in tasks of
+// their own. It starts after setup(), so never in the update mode.
 void loop() {
-    // To make sure that the loop idle does not block freeRTOS
-    delay(10000);
+    static int round = 0;
+
+    run_when_used(task_mqtt, "Mqtt", task::mqttStackSize, task::mqttTask, mqtt_stopped, config::mqtt_broker);
+    run_when_used(task_opengrill, "Opengrill", task::opengrillStackSize, task::opengrillTask, opengrill_stopped, config::opengrill_server);
+
+    if(round++ % 5 == 0){ print_memory(); }
+    delay(1000);
 }

@@ -221,6 +221,8 @@ While the app is open, an alarm opens a dialog that says which probe went off an
 
 The grill only downloads from this repository's releases, and only installs a file whose size and SHA-256 checksum match what GitHub lists. An interrupted update is safe: the new firmware is written next to the running one and only takes over after a complete, verified write.
 
+**"Couldn't reach GitHub (connection refused)"?** Up to release 26.12.28, some grills don't have enough memory left to connect to GitHub, so they don't see new releases either. Install a newer release [from a file](#from-a-file) once; after that, updating from GitHub works again.
+
 **First time:** updating from GitHub arrived in release 26.11.22. On an older version, install 26.11.22 or newer from a file once; after that, every update can come from GitHub.
 
 ### From a file

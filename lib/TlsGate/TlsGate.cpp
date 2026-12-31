@@ -36,4 +36,9 @@ Turn::~Turn(){
     if(held_){ xSemaphoreGive(lock); }
 }
 
+bool handshake_failed(WiFiClientSecure& client){
+    char text[2];       // the code is enough
+    return client.lastError(text, sizeof(text)) < -1;
+}
+
 }  // namespace tls
