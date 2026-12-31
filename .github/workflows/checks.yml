@@ -54,3 +54,7 @@ jobs:
       # grows beyond its size limit
       - name: Build firmware
         run: pio run
+
+      # Grills refuse firmware marked for another board, so the marker must be in the image
+      - name: Board marker
+        run: python tools/check_board_marker.py .pio/build/esp32dev/firmware.bin grilleye

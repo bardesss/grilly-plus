@@ -6,6 +6,7 @@
 #include <string>
 
 #include "Api.h"
+#include "Board.h"
 #include "Buzzer.h"
 #include "Grill.h"
 #include "GrillClock.h"
@@ -67,6 +68,7 @@ void setup() {
 
     Serial.begin(115200); // Initialize serial communication at 115200 bits per second
     // delay(5000);          // Give serial monitor time to catch up
+    Serial.printf("Board: %s\n", board::id());
 
     // As early as possible after a wake: the fuel gauge may still have the average current of the sleep
     bool woke_up = esp_reset_reason() == ESP_RST_DEEPSLEEP;

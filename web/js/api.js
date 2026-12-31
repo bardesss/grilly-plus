@@ -5,7 +5,7 @@ const Api = (() => {
   function errorText(status, text) {
     const sentence = typeof text === "string" ? text.trim() : "";
     const codeWords = /json|deserializ|pars(e|ing)|null|undefined|exception|header|content-type|\bbody\b|[_{}\[\]<>]/i;
-    if (/^[A-Z][^\n]*[a-z]$/.test(sentence) && /\s/.test(sentence) && !codeWords.test(sentence)) return sentence;
+    if (/^[A-Z][^\n]*[a-z]\.?$/.test(sentence) && /\s/.test(sentence) && !codeWords.test(sentence)) return sentence;
     if (status === 401) return "Wrong admin password";
     if (status === 409 || status >= 500) return "The grill is busy, try again";
     return "Could not save";

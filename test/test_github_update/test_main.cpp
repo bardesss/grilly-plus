@@ -31,7 +31,7 @@ static const char* OTA_URL = "https://github.com/bardesss/grilly-plus/releases/d
 static const char* read(const std::string& json, Release& out){
     JsonDocument doc;
     TEST_ASSERT_FALSE(deserializeJson(doc, json));
-    return read_release(doc.as<JsonVariantConst>(), out);
+    return read_release(doc.as<JsonVariantConst>(), "-ota.bin", out);
 }
 
 void test_parse_versions(){
@@ -88,13 +88,52 @@ void test_read_release_only_trusts_this_repository(){
     TEST_ASSERT_NOT_NULL(read(release_json("https://github.com/someone-else/grilly-plus/releases/download/x/y-ota.bin", "sha256:41933d1a1784d19b399b4b1743285291a3a41158e18a7894437e90cdda614a05"), r));
 }
 
-void test_read_release_without_ota_file_or_version(){
+void test_read_release_without_a_version(){
     Release r;
     JsonDocument doc;
-    deserializeJson(doc, "{\"tag_name\":\"26.09.28.2\",\"assets\":[{\"name\":\"x-full.bin\",\"browser_download_url\":\"https://github.com/bardesss/grilly-plus/releases/download/a/x-full.bin\",\"size\":5,\"digest\":\"sha256:41933d1a1784d19b399b4b1743285291a3a41158e18a7894437e90cdda614a05\"}]}");
-    TEST_ASSERT_NOT_NULL(read_release(doc.as<JsonVariantConst>(), r));
     deserializeJson(doc, "{\"tag_name\":\"latest\",\"assets\":[]}");
-    TEST_ASSERT_NOT_NULL(read_release(doc.as<JsonVariantConst>(), r));
+    TEST_ASSERT_NOT_NULL(read_release(doc.as<JsonVariantConst>(), "-ota.bin", r));
+}
+
+// A release with the named files, in that order
+static std::string release_with(std::initializer_list<const char*> names){
+    std::string json = "{\"tag_name\":\"26.09.28.2\",\"assets\":[";
+    bool first = true;
+    for(const char* name : names){
+        if(!first){ json += ","; }
+        first = false;
+        json += std::string("{\"name\":\"") + name + "\",\"browser_download_url\":\"https://github.com/bardesss/grilly-plus/releases/download/26.09.28.2/"
+              + name + "\",\"size\":5,\"digest\":\"sha256:" + OTA_SHA + "\"}";
+    }
+    return json + "]}";
+}
+
+static void expect_file(const std::string& json, const char* suffix, const char* file){
+    Release r;
+    JsonDocument doc;
+    TEST_ASSERT_FALSE(deserializeJson(doc, json));
+    TEST_ASSERT_NULL(read_release(doc.as<JsonVariantConst>(), suffix, r));
+    TEST_ASSERT_EQUAL_STRING("26.09.28.2", r.version);
+    TEST_ASSERT_EQUAL(file != nullptr, r.has_file);
+    std::string url = file == nullptr ? "" : std::string("https://github.com/bardesss/grilly-plus/releases/download/26.09.28.2/") + file;
+    TEST_ASSERT_EQUAL_STRING(url.c_str(), r.url);
+}
+
+void test_each_board_gets_its_own_file(){
+    std::string grilleye_first = release_with({"g-ota.bin", "g-full.bin", "g-diy-update.bin", "g-diy-full.bin"});
+    std::string diy_first      = release_with({"g-diy-full.bin", "g-diy-update.bin", "g-full.bin", "g-ota.bin"});
+    expect_file(grilleye_first, "-ota.bin", "g-ota.bin");
+    expect_file(diy_first,      "-ota.bin", "g-ota.bin");
+    expect_file(grilleye_first, "-diy-update.bin", "g-diy-update.bin");
+    expect_file(diy_first,      "-diy-update.bin", "g-diy-update.bin");
+}
+
+void test_a_release_without_a_file_for_this_board_is_no_error(){
+    expect_file(release_with({"g-ota.bin", "g-full.bin"}), "-diy-update.bin", nullptr);
+    expect_file(release_with({"g-diy-update.bin"}), "-ota.bin", nullptr);
+    expect_file(release_with({"g-full.bin"}), "-ota.bin", nullptr);
+    expect_file(release_with({"ota.bin"}), "-ota.bin", nullptr);    // shorter than the suffix
+    expect_file(release_with({}), "-ota.bin", nullptr);
 }
 
 void test_the_filter_leaves_out_long_notes(){
@@ -108,7 +147,7 @@ void test_the_filter_leaves_out_long_notes(){
     TEST_ASSERT_TRUE(doc["body"].isNull());
     TEST_ASSERT_TRUE(measureJson(doc) < 1000);
     Release r;
-    TEST_ASSERT_NULL(read_release(doc.as<JsonVariantConst>(), r));
+    TEST_ASSERT_NULL(read_release(doc.as<JsonVariantConst>(), "-ota.bin", r));
     TEST_ASSERT_EQUAL_STRING(OTA_URL, r.url);
 }
 
@@ -126,7 +165,9 @@ int main(int argc, char** argv){
     RUN_TEST(test_read_release_lowercases_the_checksum);
     RUN_TEST(test_read_release_needs_a_checksum);
     RUN_TEST(test_read_release_only_trusts_this_repository);
-    RUN_TEST(test_read_release_without_ota_file_or_version);
+    RUN_TEST(test_read_release_without_a_version);
+    RUN_TEST(test_each_board_gets_its_own_file);
+    RUN_TEST(test_a_release_without_a_file_for_this_board_is_no_error);
     RUN_TEST(test_the_filter_leaves_out_long_notes);
     RUN_TEST(test_battery_gate);
     return UNITY_END();

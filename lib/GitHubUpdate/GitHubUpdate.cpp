@@ -68,8 +68,9 @@ void release_filter(JsonDocument& filter){
     asset["digest"]               = true;
 }
 
-const char* read_release(JsonVariantConst release, Release& out){
+const char* read_release(JsonVariantConst release, const char* suffix, Release& out){
     out = Release();
+    size_t suffix_length = strlen(suffix);
     const char* tag = release["tag_name"] | "";
     if(!parse_version(tag).valid || strlen(tag) >= sizeof(out.version)){ return "The release has no valid version"; }
     copy_text(out.version, sizeof(out.version), tag);
@@ -77,7 +78,7 @@ const char* read_release(JsonVariantConst release, Release& out){
     for(JsonVariantConst asset : release["assets"].as<JsonArrayConst>()){
         const char* name = asset["name"] | "";
         size_t name_length = strlen(name);
-        if(name_length < 8 || strcmp(name + name_length - 8, "-ota.bin") != 0){ continue; }
+        if(name_length < suffix_length || strcmp(name + name_length - suffix_length, suffix) != 0){ continue; }
 
         const char* url = asset["browser_download_url"] | "";
         if(strncmp(url, ASSET_PREFIX, sizeof(ASSET_PREFIX) - 1) != 0){ return "The update file is not in the Grilly+ repository"; }
@@ -95,9 +96,10 @@ const char* read_release(JsonVariantConst release, Release& out){
         out.size = asset["size"] | 0;
         if(out.size == 0){ return "The update file is empty"; }
         copy_text(out.url, sizeof(out.url), url);
+        out.has_file = true;
         return nullptr;
     }
-    return "The release has no update file";
+    return nullptr;
 }
 
 bool battery_allows_update(int percent, bool charging){
