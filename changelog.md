@@ -1,5 +1,14 @@
 # Changelog (firmware only)
 
+## Unreleased
+
+### Firmware
+- When several access points share your WiFi name, the grill now connects to the one with the strongest signal. It used to take the first one it found. It still chooses only when it connects, so it doesn't switch while connected
+- "Wrap now" and other step alerts can no longer come back for a short time when the grill has been on for 49.7 days
+
+### App
+- Lowering the target of a food preset below one of its steps no longer blocks saving. The form says the step won't be saved, and leaves it out
+
 ## 2026-12-28
 Set up a probe before you plug it in. Grills on 2026-11-22 or later install it under Settings > Firmware updates with one tap.
 

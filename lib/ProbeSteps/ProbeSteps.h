@@ -93,6 +93,10 @@ public:
     // The newest alert still within PAGE_MS (unless the page was closed), and how many others are
     bool page(uint32_t now, uint8_t* probe, uint8_t* step, int* more) const;
 
+    // Drops the alerts older than ALERT_MS. Call it often: millis() starts again from 0 after 49.7
+    // days, and an old alert would look new then.
+    void expire(uint32_t now);
+
     void close_page() { page_closed_ = true; }     // the button: alerts stay for the app
     void clear();                                    // mute
     void clear_probe(uint8_t probe);                 // its target or steps changed

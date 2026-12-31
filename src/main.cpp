@@ -962,6 +962,10 @@ void check_steps(){
     Probe* probes[] = {&grill::probe_1, &grill::probe_2, &grill::probe_3, &grill::probe_4,
                        &grill::probe_5, &grill::probe_6, &grill::probe_7, &grill::probe_8};
     bool wake = false;
+    {
+        SharedLock lock;
+        grill::step_alerts.expire(millis());
+    }
     for(uint8_t i = 0; i < 8; i++){
         Probe* probe = probes[i];
         steps::Step fired_steps[steps::MAX_STEPS];   // copied under the lock, sent and printed after it
