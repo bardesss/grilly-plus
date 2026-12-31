@@ -3,6 +3,7 @@
 
 #include "Gpio.h"
 #include "Config.h"
+#include "OffDrain.h"
 
 // ***********************************
 // * Definitions
@@ -16,6 +17,7 @@
 
 #define BAT_CONTROL_DEVICE_TYPE		       0x01   // Control code for initialization with the IC
 #define BAT_VOLTAGE         		       0x04   // Voltage (V) 
+#define BAT_FULL_CAPACITY                  0x0E   // Full charge capacity (mAh)
 #define BAT_CURRENT_AVG         	       0x10   // Average current (A) 
 #define BAT_CURRENT_STBY         	       0x12   // Standby current (A) 
 #define BAT_CURRENT_MAX         	       0x14   // Maximum current (A) 
@@ -59,6 +61,11 @@ public:
 	*	@return true if global variable is set 
 	*/
 	bool read_battery(void);
+	/**
+	*	@brief Reads the values that show the drain while the grill was off, without touching the globals
+	*	@return the reading, with ok false when the fuel gauge didn't answer
+	*/
+	off_drain::Reading read_drain(void);
 
 private:
 	// ***********************************
